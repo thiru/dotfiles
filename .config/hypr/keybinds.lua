@@ -13,7 +13,7 @@ local function zoom(diff)
     curr_zoom = math.max(curr_zoom + diff, 1.0)
     hl.config({ cursor = { zoom_factor = curr_zoom } })
   else
-    hl.config({ cursor = { zoom_factor = 0 } })
+    hl.config({ cursor = { zoom_factor = 1 } })
   end
 end
 
