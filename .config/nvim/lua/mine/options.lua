@@ -1,6 +1,5 @@
 local u = require('mine.utils')
-
-local font_size_default = 15
+local globals = require('mine.globals')
 
 --- Make it easier to see exactly what was yanked by highlighting the yanked text briefly
 local function highlight_on_yank()
@@ -59,8 +58,8 @@ vim.g.maplocalleader = ','
 vim.g.did_install_default_menus = true
 
 -- Install: `yay -S maplemononl-nf-cn-unhinted`
-local font_family = vim.env.NEOVIM_FONT_FAMILY or 'Maple Mono NL NF CN'
-local font_size = vim.env.NEOVIM_FONT_SIZE or font_size_default
+local font_family = vim.env.NEOVIM_FONT_FAMILY or globals.font_family_default
+local font_size = vim.env.NEOVIM_FONT_SIZE or globals.font_size_default
 
 -- Set font for GUI front-ends (like Neovide)
 vim.opt.guifont = font_family .. ':h' .. font_size

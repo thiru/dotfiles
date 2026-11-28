@@ -2,8 +2,6 @@ local h = require('mine.utils_helpers')
 
 local M = {
   found_rust = nil,
-  opacity_default = 1.0,
-  terminal_opacity_override = vim.env.NEOVIM_TERM_OPACITY or 0.95,
 }
 
 local function find_link_destination(node)

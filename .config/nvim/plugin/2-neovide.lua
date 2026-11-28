@@ -3,10 +3,7 @@
 --- NOTE: there are no vim.pack calls here
 --- This is used merely to setup Neovide including adding some user commands and keymaps
 
-local u = require('mine.utils')
-
-local opacity_step = 0.05
-local scale_factor_delta_default = 1.025
+local globals = require('mine.globals')
 
 -- just need this in macos
 vim.g.neovide_hide_mouse_when_typing = true
@@ -23,9 +20,9 @@ end
 
 local function set_default_opacity()
   if vim.tbl_contains(vim.v.argv, '+TabnvStart') then
-    vim.g.neovide_opacity = u.terminal_opacity_override
+    vim.g.neovide_opacity = globals.terminal_opacity_override
   else
-    vim.g.neovide_opacity = u.opacity_default
+    vim.g.neovide_opacity = globals.opacity_default
   end
 end
 
@@ -35,12 +32,12 @@ local function reset_opacity()
 end
 
 local function inc_opacity()
-  vim.g.neovide_opacity = math.min(vim.g.neovide_opacity + opacity_step, 1)
+  vim.g.neovide_opacity = math.min(vim.g.neovide_opacity + globals.opacity_step, 1)
   print_opacity()
 end
 
 local function dec_opacity()
-  vim.g.neovide_opacity = math.max(vim.g.neovide_opacity - opacity_step, 0)
+  vim.g.neovide_opacity = math.max(vim.g.neovide_opacity - globals.opacity_step, 0)
   print_opacity()
 end
 
@@ -81,6 +78,6 @@ vim.keymap.set({'i', 'n', 't', 'v'}, '<A-->', '<cmd>:NeovideOpacityDec<CR>', {de
 vim.keymap.set({'i', 'n', 't', 'v'}, '<A-0>', '<cmd>:NeovideOpacityReset<CR>', {desc='Reset opacity'})
 
 -- Scale Factor
-vim.keymap.set({'i', 'n', 't', 'v'}, '<C-=>', function() scale_factor_update(scale_factor_delta_default) end, {desc='Increase scale factor'})
-vim.keymap.set({'i', 'n', 't', 'v'}, '<C-->', function() scale_factor_update(1 / scale_factor_delta_default) end, {desc='Decrease scale factor'})
+vim.keymap.set({'i', 'n', 't', 'v'}, '<C-=>', function() scale_factor_update(globals.scale_factor_delta_default) end, {desc='Increase scale factor'})
+vim.keymap.set({'i', 'n', 't', 'v'}, '<C-->', function() scale_factor_update(1 / globals.scale_factor_delta_default) end, {desc='Decrease scale factor'})
 vim.keymap.set({'i', 'n', 't', 'v'}, '<C-0>', scale_factor_reset, {desc='Reset scale factor'})
