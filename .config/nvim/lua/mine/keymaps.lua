@@ -3,9 +3,6 @@ local u = require('mine.utils')
 -- Disable a single spacebar key-press since we use it as the leader key
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 
--- Escape insert mode
-vim.keymap.set({'i', 'v'}, '<C-space>', '<Esc>', {desc='Escape to normal mode', silent=true})
-
 -- Enter command-line mode
 vim.keymap.set({'n', 'x'}, '<leader>;', ':', {desc='Enter command-linemode'})
 
