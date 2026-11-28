@@ -1,0 +1,7 @@
+{
+  "Export query as CSV with psql": {
+    "prefix": "csv",
+    "body": "\\copy (${1:SELECT * FROM your_table}) TO '${2:results.csv}' WITH (FORMAT csv, HEADER true)",
+    "desc": "psql: export a query to a local CSV file"
+  }
+}
