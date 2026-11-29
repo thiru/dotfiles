@@ -80,4 +80,4 @@ vim.keymap.set({'i', 'n', 't', 'v'}, '<A-0>', '<cmd>:NeovideOpacityReset<CR>', {
 -- Scale Factor
 vim.keymap.set({'i', 'n', 't', 'v'}, '<C-=>', function() scale_factor_update(c.scale_factor_delta_default) end, {desc='Increase scale factor'})
 vim.keymap.set({'i', 'n', 't', 'v'}, '<C-->', function() scale_factor_update(1 / c.scale_factor_delta_default) end, {desc='Decrease scale factor'})
-vim.keymap.set({'i', 'n', 't', 'v'}, '<C-0>', scale_factor_reset, {desc='Reset scale factor'})
+vim.keymap.set({'i', 'n', 't', 'v'}, '<C-BS>', scale_factor_reset, {desc='Reset scale factor'})
