@@ -1,53 +1,5 @@
 local u = require('mine.utils')
-local globals = require('mine.globals')
-
---- Make it easier to see exactly what was yanked by highlighting the yanked text briefly
-local function highlight_on_yank()
-  local highlight_group = vim.api.nvim_create_augroup('YankHighlight', { clear = true })
-  vim.api.nvim_create_autocmd('TextYankPost', {
-    callback = function()
-      vim.hl.on_yank()
-    end,
-    group = highlight_group,
-    pattern = '*',
-  })
-end
-
---- Show/hide whitespace chars in certain situations
-local function maybe_show_listchars()
-  local group = vim.api.nvim_create_augroup('maybe-show-listchars', {clear = true})
-
-  local should_show_listchars = function()
-    if not vim.opt.diff:get()
-       and vim.bo.buftype ~= 'help'
-       and vim.bo.buftype ~= 'nofile'
-       and vim.bo.buftype ~= 'terminal'
-    then
-      vim.wo.list = true
-    end
-  end
-
-  vim.api.nvim_create_autocmd('WinEnter', {
-    desc = 'Show whitespace chars for appropriate buffers',
-    pattern = '*',
-    group = group,
-    callback = should_show_listchars
-  })
-
-  vim.api.nvim_create_autocmd('InsertEnter', {
-    desc = 'Hide whitespace (listchars) while editing',
-    pattern = '*',
-    group = group,
-    command = ':set nolist'
-  })
-
-  vim.api.nvim_create_autocmd('InsertLeave', {
-    desc = 'Show whitespace chars for appropriate buffers',
-    pattern = '*',
-    group = group,
-    callback = should_show_listchars
-  })
-end
+local c = require('mine.constants')
 
 -- NOTE: this must happen before plugins are required
 -- otherwise the wrong leader key will be used
@@ -58,8 +10,8 @@ vim.g.maplocalleader = ','
 vim.g.did_install_default_menus = true
 
 -- Install: `yay -S maplemononl-nf-cn-unhinted`
-local font_family = vim.env.NEOVIM_FONT_FAMILY or globals.font_family_default
-local font_size = vim.env.NEOVIM_FONT_SIZE or globals.font_size_default
+local font_family = c.font_family_default
+local font_size = c.font_size_default
 
 -- Set font for GUI front-ends (like Neovide)
 vim.opt.guifont = font_family .. ':h' .. font_size
@@ -201,6 +153,3 @@ require('vim._core.ui2').enable({
   -- this avoids press-enter situations even more
   msg = { targets = 'msg' },
 })
-
-highlight_on_yank()
-maybe_show_listchars()

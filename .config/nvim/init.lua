@@ -1,4 +1,5 @@
 require('mine.options')
+require('mine.autocmds')
 require('mine.keymaps')
 require('mine.commands')
 require('mine.lsp')

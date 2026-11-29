@@ -1,5 +1,3 @@
-local h = require('mine.utils_helpers')
-
 local M = {
   found_rust = nil,
 }
@@ -57,77 +55,9 @@ function M.link_at_cursor()
   return vim.fn.expand('<cfile>')
 end
 
-function M.pretty_print(obj, indent)
-  if indent == nil then indent = 0 end
-  local pad = string.rep("  ", indent)
-
-  if type(obj) ~= "table" then
-    return pad .. tostring(obj) .. "\n"
-  end
-
-  local str = pad .. "{\n"
-  for k, v in pairs(obj) do
-    local key_str = type(k) == "string" and k or "[" .. tostring(k) .. "]"
-    if type(v) == "table" then
-      str = str .. pad .. "  " .. key_str .. " =\n"
-      str = str .. M.pretty_print(v, indent + 1)
-    else
-      str = str .. pad .. "  " .. key_str .. " = " .. tostring(v) .. "\n"
-    end
-  end
-  return str .. pad .. "}\n"
-end
-
 --- Determine if running in diff mode.
 function M.diff_mode()
   return vim.opt.diff:get() or vim.wo.diff or vim.env.VIMDIFF_MODE == '1'
-end
-
--- Get path with home directory replaced with tilde.
-function M.replace_home_with_tilde(path)
-  local home_dir = vim.uv.os_homedir() or ''
-  if vim.startswith(path, home_dir) then
-    return '~' .. string.sub(path, #home_dir + 1)
-  else
-    return path
-  end
-end
-
---- Get the current working directory (using tilde for home dir).
-function M.get_cwd()
-  return M.replace_home_with_tilde(vim.fn.getcwd())
-end
-
--- Get name of file's parent dir.
-function M.get_file_parent()
-  local abs_path = vim.api.nvim_buf_get_name(0) or ''
-
-  if #abs_path == 0 then
-    return ''
-  end
-
-  local cwd = vim.fn.getcwd()
-  local final_path = ''
-
-  if not vim.startswith(abs_path, cwd) then
-    final_path = final_path .. abs_path
-  else
-    final_path = final_path .. string.sub(abs_path, #cwd + 2)
-  end
-
-  local parent_dir = ''
-  for dir in vim.fs.parents(final_path) do
-    parent_dir = dir
-    break
-  end
-
-  if #parent_dir == 0 or parent_dir == '.' then
-    return ''
-  end
-
-  parent_dir = M.replace_home_with_tilde(parent_dir) .. '/'
-
-  return parent_dir
 end
 
 --- Detect if we're running Linux.
@@ -145,31 +75,6 @@ function M.is_windows()
   return vim.fn.has('win64') ~= 0
 end
 
---- Check whether at least the given version of glibc is present.
-function M.has_glibc_version(min_major, min_minor)
-  -- vim.print('Requiring glibc: ' .. min_major .. '.' .. min_minor) -- DEBUG
-  local handle = io.popen('ldd --version')
-  if handle == nil then
-    return false
-  end
-
-  local result = handle:read('*a')
-  handle:close()
-
-  local major, minor = result:match('(%d+)%.(%d+)')
-  major = tonumber(major)
-  minor = tonumber(minor)
-  -- print('Detected glibc version: ' .. major .. '.' .. minor) -- DEBUG
-
-  if major < min_major then
-    return false
-  elseif major == min_major then
-    return minor >= min_minor
-  end
-
-  return true
-end
-
 --- Check if rust is installed (and cache check).
 function M.has_rust()
   if M.found_rust ~= nil then
@@ -180,31 +85,36 @@ function M.has_rust()
   end
 end
 
---- Get visually selected text (char-wise or line-wise)
+local function visual_selection_marks()
+  local orig_cur_pos = vim.fn.getpos('.')
+
+  -- Escape visual mode so '< and '> refer to the current selection.
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<esc>", true, false, true), 'x', true)
+  vim.fn.setpos('.', orig_cur_pos)
+
+  return vim.fn.getpos("'<"), vim.fn.getpos("'>")
+end
+
+--- Get visually selected text (char-wise or line-wise).
 function M.selected_text()
   local mode = vim.fn.mode()
+  local start_pos, end_pos = visual_selection_marks()
+  local lines
 
   if mode == 'V' then
-    return h.selected_text_in_visual_line_mode()
+    lines = vim.api.nvim_buf_get_lines(0, math.max(0, start_pos[2] - 1), end_pos[2], false)
   else
-    return h.selected_text_in_visual_char_mode()
+    lines = vim.api.nvim_buf_get_text(
+      0,
+      start_pos[2] - 1,
+      start_pos[3] - 1,
+      end_pos[2] - 1,
+      end_pos[3],
+      {}
+    )
   end
-end
 
---- Get visually selected text (char-wise or line-wise) if any, otherwise the current line.
-function M.get_selected_text_or_current_line()
-  local mode = vim.fn.mode()
-
-  if mode == 'v' or mode == 'V' then
-    return M.selected_text()
-  else
-    return vim.fn.getline('.')
-  end
-end
-
---- Check if we're being called as a Kitty scrollback buffer
-function M.is_kitty_scrollback()
-  return vim.g.kitty_scrollback == true
+  return vim.trim(table.concat(lines, ' '))
 end
 
 return M

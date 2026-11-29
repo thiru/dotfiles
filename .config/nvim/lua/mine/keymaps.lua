@@ -135,10 +135,6 @@ vim.keymap.set('n', 'N', 'Nzzzv', { desc = 'Go to previous match and centre scre
 -- Matching bracket
 vim.keymap.set({'n', 'v'}, '<TAB>', '%', { desc = 'Go to matching bracket, etc.', remap = true })
 
--- Navigate by screen lines, not logical lines (i.e. when lines are wrapped)
-vim.keymap.set('n', 'k', 'v:count == 0 ? "gk" : "k"', { expr = true, silent = true })
-vim.keymap.set('n', 'j', 'v:count == 0 ? "gj" : "j"', { expr = true, silent = true })
-
 -- Search highlight off
 vim.keymap.set('n', '<leader>ho', '<CMD>silent nohlsearch<CR>', { desc = 'Search highlight off', silent = true })
 
