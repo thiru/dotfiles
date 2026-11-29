@@ -3,6 +3,9 @@ local u = require('mine.utils')
 -- Disable a single spacebar key-press since we use it as the leader key
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 
+-- Use `-` to repeat the last f/F/t/T motion (the default `;` behavior)
+vim.keymap.set({ 'n', 'x' }, '-', ';', { desc = 'Repeat f/t motion', remap = false })
+
 -- Enter command-line mode
 vim.keymap.set({'n', 'x'}, '<leader>;', ':', {desc='Enter command-linemode'})
 
