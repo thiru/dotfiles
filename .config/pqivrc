@@ -1,0 +1,16 @@
+[options]
+fullscreen=1
+scale-images-up=1
+end-of-files-action=quit
+
+[keybindings]
+j { goto_file_relative(1) }
+k { goto_file_relative(-1) }
+x { command(rm -- $1); }
+[  { rotate_left() }
+]  { rotate_right() }
+<Control>d { goto_file_relative(10) }
+<Control>u { goto_file_relative(-10) }
+<Control>f { goto_file_relative(100) }
+<Control>b { goto_file_relative(-100) }
+<slash> { jump_dialog() }
