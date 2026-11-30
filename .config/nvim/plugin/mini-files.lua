@@ -28,6 +28,7 @@ plugin.setup({
     synchronize = '<C-s>',
   },
   options = {
+    permanent_delete = true,
     use_as_default_explorer = true,
   },
   windows = {
@@ -36,23 +37,26 @@ plugin.setup({
 })
 
 local show_dotfiles = true
-local function filter_show()
+local function filter_show_all()
   return true
 end
-local function filter_hide(fs_entry)
+local function filter_hide_dotfiles(fs_entry)
   return not vim.startswith(fs_entry.name, '.')
+end
+local function refresh_view()
+  plugin.refresh({ content = { filter = show_dotfiles and filter_show_all or filter_hide_dotfiles } })
 end
 
 local function toggle_dotfiles()
   show_dotfiles = not show_dotfiles
-  local new_filter = show_dotfiles and filter_show or filter_hide
+  local new_filter = show_dotfiles and filter_show_all or filter_hide_dotfiles
   plugin.refresh({ content = { filter = new_filter } })
 end
 
 local function run_system_command(command, cwd, success_message, failure_message)
   vim.system(command, { cwd = cwd, text = true }, function(result)
     vim.schedule(function()
-      plugin.refresh({ content = { filter = show_dotfiles and filter_show or filter_hide } })
+      refresh_view()
 
       local output = (result.stdout or '') .. (result.stderr or '')
       local succeeded = result.code == 0
@@ -62,6 +66,42 @@ local function run_system_command(command, cwd, success_message, failure_message
       vim.notify(output, succeeded and vim.log.levels.INFO or vim.log.levels.ERROR)
     end)
   end)
+end
+
+local function run_interactive_command(command, cwd, failure_message)
+  local explorer_state = plugin.get_explorer_state()
+  local restore_path = explorer_state and explorer_state.anchor or plugin.get_latest_path()
+  local win_id, buf_id = require('tabnv.helpers').create_centred_float_win()
+  local job_id = vim.fn.termopen(command or vim.o.shell, {
+    cwd = cwd,
+    on_exit = function(_, code)
+      vim.schedule(function()
+        if vim.api.nvim_win_is_valid(win_id) then
+          pcall(vim.api.nvim_win_close, win_id, true)
+        end
+        if vim.api.nvim_buf_is_valid(buf_id) then
+          pcall(vim.api.nvim_buf_delete, buf_id, { force = true })
+        end
+        if restore_path then
+          plugin.open(restore_path, true)
+          refresh_view()
+        end
+        if command and code ~= 0 then
+          local message = failure_message or 'Command failed'
+          vim.notify(('%s (exit code %s)'):format(message, code), vim.log.levels.ERROR)
+        end
+      end)
+    end,
+  })
+  if job_id <= 0 then
+    if vim.api.nvim_win_is_valid(win_id) then vim.api.nvim_win_close(win_id, true) end
+    if vim.api.nvim_buf_is_valid(buf_id) then
+      pcall(vim.api.nvim_buf_delete, buf_id, { force = true })
+    end
+    vim.notify('Failed to start terminal', vim.log.levels.ERROR)
+    return
+  end
+  vim.cmd('startinsert')
 end
 
 local function get_selected_entry()
@@ -75,20 +115,12 @@ local function open_with_os_default()
   if entry then vim.ui.open(entry.path) end
 end
 
-local function run_command_in_selected_directory()
+local function open_terminal()
   local entry = get_selected_entry()
   if not entry then return end
 
   local cwd = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
-  vim.ui.input({ prompt = '❯ ', completion = 'shellcmdline' }, function(cmd)
-    if not cmd or cmd == '' then return end
-    run_system_command(
-      { vim.o.shell, vim.o.shellcmdflag, cmd },
-      cwd,
-      'Command completed',
-      'Command failed'
-    )
-  end)
+  run_interactive_command(nil, cwd)
 end
 
 local archive_commands = {
@@ -130,15 +162,14 @@ local function extract_archive()
     return
   end
 
-  run_system_command(
+  run_interactive_command(
     command,
     vim.fs.dirname(entry.path),
-    'Extracted ' .. entry.name,
     'Failed to extract ' .. entry.name
   )
 end
 
-local function play_medias()
+local function play_videos()
   local entry = get_selected_entry()
   if entry then
     run_system_command(
@@ -166,10 +197,10 @@ local function view_images()
   local entry = get_selected_entry()
   if entry then
     run_system_command(
-      { vim.o.shell, vim.o.shellcmdflag, 'imv -f -d -x -s full -r .' },
+      { vim.o.shell, vim.o.shellcmdflag, 'pqiv .' },
       vim.fs.dirname(entry.path),
       '',
-      'imv error ' .. entry.name
+      'pqiv error ' .. entry.name
     )
   end
 end
@@ -182,24 +213,40 @@ local function open_working_directory()
   plugin.open(vim.uv.cwd(), true)
 end
 
+local function change_working_directory()
+  local entry = get_selected_entry()
+  if not entry then return end
+
+  local path = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+  vim.cmd('tcd ' .. vim.fn.fnameescape(path))
+  vim.notify('Tab cwd: ' .. path, vim.log.levels.INFO)
+end
+
 vim.api.nvim_create_autocmd('User', {
   pattern = 'MiniFilesBufferCreate',
   callback = function(args)
     local buf_id = args.data.buf_id
-    vim.keymap.set('n', 'g.', toggle_dotfiles, { buffer = buf_id, desc = 'Toggle Hidden Files' })
-    vim.keymap.set('n', '<TAB>', plugin.go_in, { buffer = buf_id, desc = 'Go in/open' })
-    vim.keymap.set('n', '<C-c>', plugin.close, { buffer = buf_id, desc = 'Close' })
     vim.keymap.set('n', '<ESC>', plugin.close, { buffer = buf_id, desc = 'Close' })
+    vim.keymap.set('n', '<C-c>', plugin.close, { buffer = buf_id, desc = 'Close' })
     vim.keymap.set('n', '<C-n>', 'j', { buffer = buf_id, desc = 'Move down' })
     vim.keymap.set('n', '<C-p>', 'k', { buffer = buf_id, desc = 'Move up' })
-    vim.keymap.set('n', '<C-space>', open_with_os_default,
+    vim.keymap.set('n', '<C-j>', 'j', { buffer = buf_id, desc = 'Move down' })
+    vim.keymap.set('n', '<C-k>', 'k', { buffer = buf_id, desc = 'Move up' })
+    vim.keymap.set('n', '<localleader><localleader>', open_with_os_default,
       { buffer = buf_id, desc = 'Open with OS default app' })
-    vim.keymap.set('n', '!', run_command_in_selected_directory,
-      { buffer = buf_id, desc = 'Run command in selected directory' })
-    vim.keymap.set('n', 'ge', extract_archive, { buffer = buf_id, desc = 'Extract archive' })
-    vim.keymap.set('n', 'gp', view_images, { buffer = buf_id, desc = 'View images' })
-    vim.keymap.set('n', 'gS', shred, { buffer = buf_id, desc = 'Shred' })
-    vim.keymap.set('n', 'gv', play_medias, { buffer = buf_id, desc = 'Play media files' })
+    vim.keymap.set('n', '<localleader>.', toggle_dotfiles,
+      { buffer = buf_id, desc = 'Toggle hidden files' })
+    vim.keymap.set('n', '<localleader>t', open_terminal,
+      { buffer = buf_id, desc = 'Open terminal' })
+    vim.keymap.set('n', '<localleader>e', extract_archive,
+      { buffer = buf_id, desc = 'Extract archive' })
+    vim.keymap.set('n', '<localleader>i', view_images,
+      { buffer = buf_id, desc = 'View images' })
+    vim.keymap.set('n', '<localleader>r', refresh_view, { buffer = buf_id, desc = 'Refresh' })
+    vim.keymap.set('n', '<localleader>c', change_working_directory,
+      { buffer = buf_id, desc = 'Set tab cwd to selected path' })
+    vim.keymap.set('n', '<localleader>s', shred, { buffer = buf_id, desc = 'Shred files' })
+    vim.keymap.set('n', '<localleader>v', play_videos, { buffer = buf_id, desc = 'Play videos' })
 
     require('mini.clue').ensure_buf_triggers(buf_id)
   end,
