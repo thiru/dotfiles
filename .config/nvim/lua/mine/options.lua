@@ -4,7 +4,7 @@ local c = require('mine.constants')
 -- NOTE: this must happen before plugins are required
 -- otherwise the wrong leader key will be used
 vim.g.mapleader = ' '
-vim.g.maplocalleader = ';'
+vim.g.maplocalleader = 's'
 
 -- avoid menu.vim (saves ~100ms)
 vim.g.did_install_default_menus = true

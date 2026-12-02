@@ -3,9 +3,6 @@ local u = require('mine.utils')
 -- Disable a single spacebar key-press since we use it as the leader key
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 
--- Use `-` to repeat the last f/F/t/T motion (the default `;` behavior)
-vim.keymap.set({ 'n', 'x' }, '-', ';', { desc = 'Repeat f/t motion', remap = false })
-
 -- Enter command-line mode
 vim.keymap.set({'n', 'x'}, '<leader>;', ':', {desc='Enter command-linemode'})
 
@@ -99,13 +96,19 @@ vim.keymap.set('n', '<leader>li',
   end,
   {desc = 'Toggle LSP inlay hints'})
 
--- Diagnostic keymaps
-vim.keymap.set('n', '<localleader>k', function() vim.diagnostic.jump({count=-1, float=true}) end)
-vim.keymap.set('n', '<localleader>j', function() vim.diagnostic.jump({count=1, float=true}) end)
-vim.keymap.set('n', '<leader>ud', function()
-  local bufnr = vim.api.nvim_get_current_buf()
-  vim.diagnostic.enable(not vim.diagnostic.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
-end, { desc = 'Toggle diagnostics in current buffer' })
+-- Diagnostics
+vim.keymap.set('n', '<leader>k',
+  function() vim.diagnostic.jump({count=-1, float=true}) end,
+  {desc = 'Next diagnostic'})
+vim.keymap.set('n', '<leader>j',
+  function() vim.diagnostic.jump({count=1, float=true}) end,
+  {desc = 'Previous diagnostic'})
+vim.keymap.set('n', '<leader>ud',
+  function()
+    local bufnr = vim.api.nvim_get_current_buf()
+    vim.diagnostic.enable(not vim.diagnostic.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
+  end,
+  { desc = 'Toggle diagnostics in current buffer' })
 vim.keymap.set('n', '<leader>uv',
   function() vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines }) end,
   { desc = 'Toggle diagnostic virtual lines' })
@@ -224,28 +227,3 @@ vim.keymap.set('x', '<leader>pd',
   end,
   {desc = 'Package delete'})
 vim.keymap.set('n', '<leader>pu', vim.pack.update, {desc = 'Package update'})
-
--- Tab close
-vim.keymap.set('n', '<leader>q',
-  function()
-    if #vim.api.nvim_list_tabpages() <= 1 then
-      vim.cmd.quitall()
-    else
-      vim.cmd.tabclose()
-    end
-  end,
-  {desc = 'Tab close'})
-
--- Exit (close all tabs with confirmation if more than 1)
-vim.keymap.set('n', '<leader>Q',
-  function()
-    local num_tabs = #vim.api.nvim_list_tabpages()
-    if num_tabs <= 1 then
-      vim.cmd.quitall()
-    else
-      if vim.fn.confirm(num_tabs .. ' tabs are open. Exit Neovim?', '&Yes\n&No') == 1 then
-        vim.cmd('quitall!')
-      end
-    end
-  end,
-  { desc = 'Exit' })
