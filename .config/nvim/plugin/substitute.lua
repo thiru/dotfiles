@@ -6,7 +6,14 @@ vim.pack.add({{
 local plugin = require('substitute')
 plugin.setup()
 
-vim.keymap.set('n', '<localleader>p', plugin.operator, {desc = 'Substitute with motion'})
-vim.keymap.set('x', '<localleader>p', plugin.visual, {desc = 'Substitute in visual mode'})
-vim.keymap.set('n', '<localleader>pp', plugin.line, {desc = 'Substitute line'})
-vim.keymap.set('n', '<localleader>P', plugin.eol, {desc = 'Substitute to end of line'})
+local exchange = require('substitute.exchange')
+
+vim.keymap.set('n', 'p<leader>', 'p', {desc = 'Regular paste'})
+vim.keymap.set('n', 'p', plugin.operator, {desc = 'Substitute with motion'})
+vim.keymap.set('x', 'p', plugin.visual, {desc = 'Substitute in visual mode'})
+vim.keymap.set('n', 'pl', plugin.eol, {desc = 'Substitute to end of line'})
+vim.keymap.set('n', 'pL', plugin.line, {desc = 'Substitute entire line'})
+
+vim.keymap.set('n', 'px', exchange.operator, {desc = 'Exchange with motion'})
+vim.keymap.set('n', 'pxx', exchange.line, {desc = 'Exchange entire line' })
+vim.keymap.set('n', 'pxc', exchange.cancel, {desc = 'Exchange cancel'})
