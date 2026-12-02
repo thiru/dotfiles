@@ -245,7 +245,7 @@ vim.api.nvim_create_autocmd('User', {
     vim.keymap.set('n', '<localleader>r', refresh_view, { buffer = buf_id, desc = 'Refresh' })
     vim.keymap.set('n', '<localleader>c', change_working_directory,
       { buffer = buf_id, desc = 'Set tab cwd to selected path' })
-    vim.keymap.set('n', '<localleader>s', shred, { buffer = buf_id, desc = 'Shred files' })
+    vim.keymap.set('n', '<localleader>x', shred, { buffer = buf_id, desc = 'Shred files' })
     vim.keymap.set('n', '<localleader>v', play_videos, { buffer = buf_id, desc = 'Play videos' })
 
     require('mini.clue').ensure_buf_triggers(buf_id)
