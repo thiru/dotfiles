@@ -227,3 +227,15 @@ vim.keymap.set('x', '<leader>pd',
   end,
   {desc = 'Package delete'})
 vim.keymap.set('n', '<leader>pu', vim.pack.update, {desc = 'Package update'})
+
+-- Close tab
+vim.keymap.set('n', '<leader>q', function()
+  if #vim.api.nvim_list_tabpages() <= 1 then
+    vim.cmd.quitall()
+  else
+    vim.cmd.tabclose()
+  end
+end, { desc = 'Close tab (exit if last)' })
+
+-- Forceful exit
+vim.keymap.set('n', '<leader>Q', '<CMD>qa!<CR>', { desc = 'Forceful exit (ignore unsaved changes)' })
