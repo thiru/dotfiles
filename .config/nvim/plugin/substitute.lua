@@ -12,12 +12,11 @@ plugin.setup({
 
 local exchange = require('substitute.exchange')
 
-vim.keymap.set('n', 'pp', 'p', {desc = 'Regular paste'})
-vim.keymap.set('n', 'p', plugin.operator, {desc = 'Substitute with motion'})
-vim.keymap.set('x', 'p', plugin.visual, {desc = 'Substitute in visual mode'})
-vim.keymap.set('n', 'pl', plugin.eol, {desc = 'Substitute to end of line'})
-vim.keymap.set('n', 'pL', plugin.line, {desc = 'Substitute entire line'})
+vim.keymap.set('n', '<localleader>s', plugin.operator, {desc = 'Substitute with motion'})
+vim.keymap.set('x', '<localleader>s', plugin.visual, {desc = 'Substitute in visual mode'})
+vim.keymap.set('n', '<localleader>sl', plugin.eol, {desc = 'Substitute to end of line'})
+vim.keymap.set('n', '<localleader>sL', plugin.line, {desc = 'Substitute entire line'})
 
-vim.keymap.set('n', 'px', exchange.operator, {desc = 'Exchange with motion'})
-vim.keymap.set('n', 'pxx', exchange.line, {desc = 'Exchange entire line' })
-vim.keymap.set('n', 'pxc', exchange.cancel, {desc = 'Exchange cancel'})
+vim.keymap.set('n', '<localleader>sx', exchange.operator, {desc = 'Exchange with motion'})
+vim.keymap.set('n', '<localleader>sxx', exchange.line, {desc = 'Exchange entire line' })
+vim.keymap.set('n', '<localleader>sxc', exchange.cancel, {desc = 'Exchange cancel'})
