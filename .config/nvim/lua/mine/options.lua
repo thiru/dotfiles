@@ -1,5 +1,5 @@
-local u = require('mine.utils')
 local c = require('mine.constants')
+local u = require('mine.utils')
 
 -- NOTE: this must happen before plugins are required
 -- otherwise the wrong leader key will be used

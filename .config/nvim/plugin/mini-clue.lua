@@ -4,7 +4,7 @@ local plugin = require('mini.clue')
 
 plugin.setup({
   clues = {
-    { mode = 'n', keys = '<leader>u', desc = '+UI / toggles' },
+    { mode = 'n', keys = '<leader>u', desc = 'Toggles' },
     plugin.gen_clues.square_brackets(),
     plugin.gen_clues.builtin_completion(),
     plugin.gen_clues.g(),

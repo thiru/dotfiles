@@ -1,7 +1,8 @@
 local u = require('mine.utils')
 
--- Disable a single spacebar key-press since we use it as the leader key
+-- Disable a leader/localleader key-press
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
+vim.keymap.set({ 'n', 'v' }, 's', '<Nop>', { silent = true })
 
 -- Enter command-line mode
 vim.keymap.set({'n', 'x'}, '<leader>;', ':', {desc='Enter command-linemode'})
@@ -70,10 +71,9 @@ vim.keymap.set(
   { desc = 'Go to previous buffer/diff' })
 
 -- Reload file
-vim.keymap.set('n', '<leader>e', '<CMD>edit!<CR>', { desc = 'Reload file (forcefully)' })
+vim.keymap.set('n', '<leader>r', '<CMD>edit!<CR>', { desc = 'Reload file (forcefully)' })
 
 vim.keymap.set({'n', 'v'}, '<leader>a', '<CMD>b#<CR>', { desc = 'Go to alternate buffer' })
-vim.keymap.set({'n', 'v'}, '<S-TAB>', '<CMD>b#<CR>', { desc = 'Go to alternate buffer' })
 
 -- Remap for dealing with word wrap
 vim.keymap.set('n', 'k', 'v:count == 0 ? "gk" : "k"', { expr = true, silent = true })
@@ -84,17 +84,6 @@ vim.keymap.set('n', '<C-space>', function()
   local link = u.link_at_cursor()
   if link and link ~= '' then vim.ui.open(link) end
 end, { desc = 'Open link under cursor' })
-
--- Show messages
-vim.keymap.set('n', '<leader>m', '<CMD>messages<CR>', {desc = 'Show messages'})
-
--- LSP - inline hints toggle
-vim.keymap.set('n', '<leader>li',
-  function()
-    vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
-    vim.notify(vim.lsp.inlay_hint.is_enabled() and 'Inlay hints enabled' or 'Inlay hints disabled')
-  end,
-  {desc = 'Toggle LSP inlay hints'})
 
 -- Diagnostics
 vim.keymap.set('n', '<leader>k',
@@ -113,24 +102,16 @@ vim.keymap.set('n', '<leader>uv',
   function() vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines }) end,
   { desc = 'Toggle diagnostic virtual lines' })
 
--- CWD
-vim.keymap.set('n', '<leader>lcd', ':silent lcd %:p:h<CR>',
-               { desc = 'Change (window) working directory to that of the current file', silent = true })
-
 -- PWD
 vim.keymap.set('n', '<leader>wd', function() vim.notify(vim.fn.getcwd()) end, { desc = 'Print current working directory', silent = true })
 
 -- Save file
-vim.keymap.set('n', '<C-s>', '<CMD>silent w<CR>', { desc = 'Save current file', silent = true })
-vim.keymap.set('i', '<C-s>', '<cmd>silent write<CR>', { desc = 'Save current file', silent = true })
-
--- Command-line up/down
-vim.keymap.set('c', '<C-n>', '<Down>', { desc = 'Next command (cmd-line mode)' })
-vim.keymap.set('c', '<C-p>', '<Up>', { desc = 'Previous command (cmd-line mode)' })
+vim.keymap.set({'n', 'i'}, '<C-s>', '<CMD>silent write<CR>', { desc = 'Save current file', silent = true })
 
 -- Execute current file
 vim.keymap.set('n', '<leader>!', function() vim.cmd('!./%') end, {desc = 'Execute current script (shell)'})
 
+-- Mouse click disable
 vim.keymap.set('t', '<LeftMouse>', '<Nop>', { desc = 'Disable mouse left-click' })
 vim.keymap.set('t', '<2-LeftMouse>', '<Nop>', { desc = 'Disable mouse double left-click' })
 
@@ -144,16 +125,31 @@ vim.keymap.set({'n', 'v'}, '<TAB>', '%', { desc = 'Go to matching bracket, etc.'
 -- Search highlight off
 vim.keymap.set('n', '<leader>ho', '<CMD>silent nohlsearch<CR>', { desc = 'Search highlight off', silent = true })
 
--- UI toggles
-vim.keymap.set('n', '<leader>uw', '<CMD>setlocal wrap!<CR>', { desc = 'Toggle word wrap' })
+-- Toggle - cursor column
+vim.keymap.set('n', '<leader>uc', function() vim.o.cursorcolumn = not vim.o.cursorcolumn end, {desc = 'Toggle cursor column'})
+
+-- Toggle - LSP hints
+vim.keymap.set('n', '<leader>uh',
+  function()
+    vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+    vim.notify(vim.lsp.inlay_hint.is_enabled() and 'Inlay hints enabled' or 'Inlay hints disabled')
+  end,
+  {desc = 'Toggle LSP inlay hints'})
+
+-- Toggle - relative line numbers
 vim.keymap.set('n', '<leader>un', function()
   local enabled = not (vim.wo.number or vim.wo.relativenumber)
   vim.wo.number = enabled
   vim.wo.relativenumber = enabled
 end, { desc = 'Toggle line numbers' })
+
+-- Toggle - sign column
 vim.keymap.set('n', '<leader>us', function()
   vim.wo.signcolumn = vim.wo.signcolumn == 'no' and 'yes' or 'no'
 end, { desc = 'Toggle sign column' })
+
+-- Toggle - word wrap
+vim.keymap.set('n', '<leader>uw', '<CMD>setlocal wrap!<CR>', { desc = 'Toggle word wrap' })
 
 -- Copy text to system clipboard
 if u.is_windows() then
@@ -169,8 +165,12 @@ vim.keymap.set('n', '<leader>ya', '<CMD>%y+<CR>', { desc = 'Copy everything to s
 -- Copy file path to system clipboard
 vim.keymap.set('n', '<leader>yf', ':let @+ = expand("%")<CR>',
        { desc = 'Copy relative file path to system clipboard' })
-vim.keymap.set('n', '<leader>yF', ':let @+ = expand("%:p")<CR>',
-       { desc = 'Copy full file path to system clipboard' })
+vim.keymap.set('n', '<leader>yF',
+  function()
+    local path = vim.fn.fnamemodify(vim.fn.expand('%:p'), ':~')
+    vim.fn.setreg('+', path)
+  end,
+  { desc = 'Copy full file path to system clipboard' })
 
 -- Copy directory to system clipboard
 vim.keymap.set('n', '<leader>yd', ':let @+ = expand("%:h")<CR>',
@@ -191,15 +191,8 @@ vim.keymap.set('i', '<C-v>', '<C-o>"+P', { desc = 'Paste from system clipboard' 
 vim.keymap.set('c', '<C-v>', '<C-r>+', { desc = 'Paste from system clipboard' })
 vim.keymap.set({'n', 'x'}, '<C-v>', '"+p', { desc = 'Paste from system clipboard' })
 
--- Paste from default register
-vim.keymap.set('i', '<C-S-v>', '<C-o>p', { desc = 'Paste from default register' })
-vim.keymap.set('c', '<C-S-v>', '<C-r>"', { desc = 'Paste from default register' })
-
 -- Enter visual block mode (need this in nested vim where ctrl-q doesn't work)
 vim.keymap.set('n', '<leader><C-v>', '<C-v>', {desc = 'Enter visual block mode'})
-
--- Toggle cursor column
-vim.keymap.set('n', '<leader>|', function() vim.o.cursorcolumn = not vim.o.cursorcolumn end, {desc = 'Toggle cursor column'})
 
 -- Window nav - left/down/up/right
 vim.keymap.set({'i', 't'}, '<A-h>', '<C-\\><C-N><C-w>hi')
@@ -237,5 +230,5 @@ vim.keymap.set('n', '<leader>q', function()
   end
 end, { desc = 'Close tab (exit if last)' })
 
--- Forceful exit
+-- Exit forcefully
 vim.keymap.set('n', '<leader>Q', '<CMD>qa!<CR>', { desc = 'Forceful exit (ignore unsaved changes)' })
