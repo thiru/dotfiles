@@ -4,7 +4,11 @@ vim.pack.add({{
 }})
 
 local plugin = require('substitute')
-plugin.setup()
+local modifiers = require('substitute.modifiers')
+plugin.setup({
+  -- HACK: plugin doesn't properly handle setting modifiers
+  modifiers = modifiers.build({ 'trim' }),
+})
 
 local exchange = require('substitute.exchange')
 
