@@ -4,10 +4,8 @@ if u.diff_mode() then return end
 
 vim.lsp.enable('bashls', true)
 vim.lsp.enable('clojure_lsp', true)
-vim.lsp.enable('csharp_ls', true)
 vim.lsp.enable('cssls', true)
 vim.lsp.enable('html', true)
-vim.lsp.enable('jdtls', true)
 vim.lsp.enable('jsonls', true)
 vim.lsp.enable('lua_ls', true)
 
