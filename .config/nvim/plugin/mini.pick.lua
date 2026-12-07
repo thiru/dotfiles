@@ -15,7 +15,20 @@ plugin.setup({
     move_up = '<C-k>',
     paste = '<C-S-v>',
     toggle_preview = '<C-Tab>',
-  }
+  },
+  window = {
+    config = function()
+      local height = math.floor(0.5 * vim.o.lines)
+      local width = math.floor(0.6 * vim.o.columns)
+      return {
+        anchor = 'NW',
+        height = height,
+        width = width,
+        row = math.floor(0.5 * (vim.o.lines - height)),
+        col = math.floor(0.5 * (vim.o.columns - width)),
+      }
+    end,
+  },
 })
 
 vim.keymap.set('n', '<leader>sb', plugin.builtin.buffers, {desc = 'Search buffers'})
