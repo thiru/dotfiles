@@ -1,4 +1,5 @@
 local M = {}
+local selection = require('mine.mini_files.selection')
 
 local archive_commands = {
   ['.tar.bz'] = { 'tar', 'xjvf' },
@@ -82,21 +83,27 @@ local function run_interactive_command(plugin, refresh_view, command, cwd, failu
 end
 
 function M.copy_relative_path(plugin)
-  local entry = get_selected_entry(plugin)
-  if not entry then return end
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
 
-  local path = vim.fn.fnamemodify(entry.path, ':.')
-  vim.fn.setreg('+', path)
-  vim.notify('Copied path: ' .. path, vim.log.levels.INFO)
+  paths = vim.tbl_map(function(path) return vim.fn.fnamemodify(path, ':.') end, paths)
+  vim.fn.setreg('+', table.concat(paths, '\n'))
+  vim.notify(('Copied %d path%s'):format(#paths, #paths == 1 and '' or 's'), vim.log.levels.INFO)
 end
 
 function M.copy_full_path(plugin)
-  local entry = get_selected_entry(plugin)
-  if not entry then return end
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
 
-  local path = vim.fn.fnamemodify(entry.path, ':p:~')
-  vim.fn.setreg('+', path)
-  vim.notify('Copied path: ' .. path, vim.log.levels.INFO)
+  paths = vim.tbl_map(function(path) return vim.fn.fnamemodify(path, ':p:~') end, paths)
+  vim.fn.setreg('+', table.concat(paths, '\n'))
+  vim.notify(('Copied %d path%s'):format(#paths, #paths == 1 and '' or 's'), vim.log.levels.INFO)
 end
 
 function M.open_with_os_default(plugin)
@@ -138,9 +145,14 @@ function M.extract_archive(plugin, refresh_view)
 end
 
 function M.play_videos(plugin, refresh_view)
+  local paths = selection.get_selected_paths()
+  if #paths > 0 then
+    run_system_command(refresh_view, vim.list_extend({ 'mpv' }, paths), vim.uv.cwd(), '', 'mpv error')
+    return
+  end
+
   local entry = get_selected_entry(plugin)
   if not entry then return end
-
   run_system_command(
     refresh_view,
     { vim.o.shell, vim.o.shellcmdflag, 'mpv ./**' },
@@ -151,22 +163,31 @@ function M.play_videos(plugin, refresh_view)
 end
 
 function M.shred(plugin, refresh_view)
-  local entry = get_selected_entry(plugin)
-  if not entry then return end
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
 
+  local command = vim.list_extend({ 'bleachbit', '-s' }, paths)
   run_system_command(
     refresh_view,
-    { vim.o.shell, vim.o.shellcmdflag, 'bleachbit -s "' .. entry.path .. '"' },
-    vim.fs.dirname(entry.path),
+    command,
+    vim.uv.cwd(),
     'shred complete',
-    'shred error ' .. entry.name
+    'shred error'
   )
 end
 
 function M.view_images(plugin, refresh_view)
+  local paths = selection.get_selected_paths()
+  if #paths > 0 then
+    run_system_command(refresh_view, vim.list_extend({ 'pqiv' }, paths), vim.uv.cwd(), '', 'pqiv error')
+    return
+  end
+
   local entry = get_selected_entry(plugin)
   if not entry then return end
-
   run_system_command(
     refresh_view,
     { vim.o.shell, vim.o.shellcmdflag, 'pqiv .' },

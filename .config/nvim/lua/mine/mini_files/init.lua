@@ -3,6 +3,7 @@ local M = {}
 function M.setup(plugin)
   local view = require('mine.mini_files.view').new(plugin)
   local actions = require('mine.mini_files.actions')
+  local selection = require('mine.mini_files.selection')
 
   local function bind_action(action, needs_refresh)
     return function()
@@ -24,10 +25,14 @@ function M.setup(plugin)
       vim.keymap.set('n', '<C-p>', 'k', { buffer = buf_id, desc = 'Move up' })
       vim.keymap.set('n', '<C-j>', 'j', { buffer = buf_id, desc = 'Move down' })
       vim.keymap.set('n', '<C-k>', 'k', { buffer = buf_id, desc = 'Move up' })
+      vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
+        { buffer = buf_id, desc = 'Select path and move to next entry' })
       vim.keymap.set('n', '<localleader><localleader>', bind_action(actions.open_with_os_default),
         { buffer = buf_id, desc = 'Open with OS default app' })
       vim.keymap.set('n', '<localleader>.', view.toggle_dotfiles,
         { buffer = buf_id, desc = 'Toggle hidden files' })
+      vim.keymap.set('n', '<localleader>M', selection.clear,
+        { buffer = buf_id, desc = 'Clear path selection' })
       vim.keymap.set('n', '<localleader>t', bind_action(actions.open_terminal, true),
         { buffer = buf_id, desc = 'Open terminal' })
       vim.keymap.set('n', '<localleader>e', bind_action(actions.extract_archive, true),
