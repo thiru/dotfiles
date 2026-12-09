@@ -28,24 +28,24 @@ function M.setup(plugin)
       vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
         { buffer = buf_id, desc = 'Select path and move to next entry' })
       vim.keymap.set('n', '<localleader><localleader>', bind_action(actions.open_with_os_default),
-        { buffer = buf_id, desc = 'Open with OS default app' })
+        { buffer = buf_id, desc = 'Open with default app' })
       vim.keymap.set('n', '<localleader>.', view.toggle_dotfiles,
         { buffer = buf_id, desc = 'Toggle hidden files' })
       vim.keymap.set('n', '<localleader>M', selection.clear,
-        { buffer = buf_id, desc = 'Clear path selection' })
+        { buffer = buf_id, desc = 'Clear selections' })
       vim.keymap.set('n', '<localleader>t', bind_action(actions.open_terminal, true),
         { buffer = buf_id, desc = 'Open terminal' })
       vim.keymap.set('n', '<localleader>e', bind_action(actions.extract_archive, true),
         { buffer = buf_id, desc = 'Extract archive' })
       vim.keymap.set('n', '<localleader>y', bind_action(actions.copy_relative_path),
-        { buffer = buf_id, desc = 'Copy relative path' })
+        { buffer = buf_id, desc = 'Copy path (relative)' })
       vim.keymap.set('n', '<localleader>Y', bind_action(actions.copy_full_path),
-        { buffer = buf_id, desc = 'Copy full path' })
+        { buffer = buf_id, desc = 'Copy path (absolute)' })
       vim.keymap.set('n', '<localleader>i', bind_action(actions.view_images, true),
         { buffer = buf_id, desc = 'View images' })
       vim.keymap.set('n', '<localleader>r', view.refresh, { buffer = buf_id, desc = 'Refresh' })
       vim.keymap.set('n', '<localleader>c', bind_action(actions.change_working_directory),
-        { buffer = buf_id, desc = 'Set tab cwd to selected path' })
+        { buffer = buf_id, desc = 'Set CWD' })
       vim.keymap.set('n', '<localleader>x', bind_action(actions.shred, true),
         { buffer = buf_id, desc = 'Shred files' })
       vim.keymap.set('n', '<localleader>v', bind_action(actions.play_videos, true),
