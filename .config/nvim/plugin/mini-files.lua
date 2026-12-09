@@ -72,7 +72,8 @@ local function run_interactive_command(command, cwd, failure_message)
   local explorer_state = plugin.get_explorer_state()
   local restore_path = explorer_state and explorer_state.anchor or plugin.get_latest_path()
   local win_id, buf_id = require('tabnv.helpers').create_centred_float_win()
-  local job_id = vim.fn.termopen(command or vim.o.shell, {
+  local job_id = vim.fn.jobstart(command or vim.o.shell, {
+    term = true,
     cwd = cwd,
     on_exit = function(_, code)
       vim.schedule(function()
