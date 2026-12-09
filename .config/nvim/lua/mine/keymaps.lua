@@ -151,6 +151,17 @@ end, { desc = 'Toggle sign column' })
 -- Toggle - word wrap
 vim.keymap.set('n', '<leader>uw', '<CMD>setlocal wrap!<CR>', { desc = 'Toggle word wrap' })
 
+-- Toggle - light/dark theme
+vim.keymap.set('n', '<leader>ut',
+  function ()
+    if vim.o.background == 'dark' then
+      vim.o.background = 'light'
+    else
+      vim.o.background = 'dark'
+    end
+  end,
+  { desc = 'Toggle light/dark theme' })
+
 -- Copy text to system clipboard
 if u.is_windows() then
   vim.keymap.set('x', '<C-c>', '"+y', { desc = 'Copy to system clipboard' })
