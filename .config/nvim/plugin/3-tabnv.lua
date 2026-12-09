@@ -12,7 +12,4 @@ else
   }})
 end
 
-require('tabnv').setup({
-  neovide_term_opacity = u.is_linux() and c.terminal_opacity_override or c.opacity_default,
-  neovide_non_term_opacity = c.opacity_default,
-})
+require('tabnv').setup()
