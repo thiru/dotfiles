@@ -85,22 +85,13 @@ vim.keymap.set('n', '<C-space>', function()
   if link and link ~= '' then vim.ui.open(link) end
 end, { desc = 'Open link under cursor' })
 
--- Diagnostics
-vim.keymap.set('n', '<leader>k',
-  function() vim.diagnostic.jump({count=-1, float=true}) end,
-  {desc = 'Next diagnostic'})
+-- Diagnostics - prev/next
 vim.keymap.set('n', '<leader>j',
   function() vim.diagnostic.jump({count=1, float=true}) end,
   {desc = 'Previous diagnostic'})
-vim.keymap.set('n', '<leader>ud',
-  function()
-    local bufnr = vim.api.nvim_get_current_buf()
-    vim.diagnostic.enable(not vim.diagnostic.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
-  end,
-  { desc = 'Toggle diagnostics in current buffer' })
-vim.keymap.set('n', '<leader>uv',
-  function() vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines }) end,
-  { desc = 'Toggle diagnostic virtual lines' })
+vim.keymap.set('n', '<leader>k',
+  function() vim.diagnostic.jump({count=-1, float=true}) end,
+  {desc = 'Next diagnostic'})
 
 -- PWD
 vim.keymap.set('n', '<leader>wd', function() vim.notify(vim.fn.getcwd()) end, { desc = 'Print current working directory', silent = true })
@@ -126,10 +117,23 @@ vim.keymap.set({'n', 'v'}, '<TAB>', '%', { desc = 'Go to matching bracket, etc.'
 vim.keymap.set('n', '<leader>ho', '<CMD>silent nohlsearch<CR>', { desc = 'Search highlight off', silent = true })
 
 -- Toggle - cursor column
-vim.keymap.set('n', '<leader>uc', function() vim.o.cursorcolumn = not vim.o.cursorcolumn end, {desc = 'Toggle cursor column'})
+vim.keymap.set('n', '<leader>tc', function() vim.o.cursorcolumn = not vim.o.cursorcolumn end, {desc = 'Toggle cursor column'})
+
+-- Toggle - diagnostics
+vim.keymap.set('n', '<leader>td',
+  function()
+    local bufnr = vim.api.nvim_get_current_buf()
+    vim.diagnostic.enable(not vim.diagnostic.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
+  end,
+  { desc = 'Toggle diagnostics in current buffer' })
+
+-- Toggle - diagnostic virtual lines
+vim.keymap.set('n', '<leader>tv',
+  function() vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines }) end,
+  { desc = 'Toggle diagnostic virtual lines' })
 
 -- Toggle - LSP hints
-vim.keymap.set('n', '<leader>uh',
+vim.keymap.set('n', '<leader>th',
   function()
     vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
     vim.notify(vim.lsp.inlay_hint.is_enabled() and 'Inlay hints enabled' or 'Inlay hints disabled')
@@ -137,22 +141,22 @@ vim.keymap.set('n', '<leader>uh',
   {desc = 'Toggle LSP inlay hints'})
 
 -- Toggle - relative line numbers
-vim.keymap.set('n', '<leader>un', function()
+vim.keymap.set('n', '<leader>tn', function()
   local enabled = not (vim.wo.number or vim.wo.relativenumber)
   vim.wo.number = enabled
   vim.wo.relativenumber = enabled
 end, { desc = 'Toggle line numbers' })
 
 -- Toggle - sign column
-vim.keymap.set('n', '<leader>us', function()
+vim.keymap.set('n', '<leader>ts', function()
   vim.wo.signcolumn = vim.wo.signcolumn == 'no' and 'yes' or 'no'
 end, { desc = 'Toggle sign column' })
 
 -- Toggle - word wrap
-vim.keymap.set('n', '<leader>uw', '<CMD>setlocal wrap!<CR>', { desc = 'Toggle word wrap' })
+vim.keymap.set('n', '<leader>tw', '<CMD>setlocal wrap!<CR>', { desc = 'Toggle word wrap' })
 
 -- Toggle - light/dark theme
-vim.keymap.set('n', '<leader>ut',
+vim.keymap.set('n', '<leader>tt',
   function ()
     if vim.o.background == 'dark' then
       vim.o.background = 'light'
