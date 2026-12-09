@@ -111,6 +111,16 @@ local function get_selected_entry()
   return entry
 end
 
+local function copy_selected_path(relative)
+  local entry = get_selected_entry()
+  if not entry then return end
+
+  local modifier = relative and ':.' or ':p:~'
+  local path = vim.fn.fnamemodify(entry.path, modifier)
+  vim.fn.setreg('+', path)
+  vim.notify('Copied path: ' .. path, vim.log.levels.INFO)
+end
+
 local function open_with_os_default()
   local entry = get_selected_entry()
   if entry then vim.ui.open(entry.path) end
@@ -241,6 +251,10 @@ vim.api.nvim_create_autocmd('User', {
       { buffer = buf_id, desc = 'Open terminal' })
     vim.keymap.set('n', '<localleader>e', extract_archive,
       { buffer = buf_id, desc = 'Extract archive' })
+    vim.keymap.set('n', '<localleader>y', function() copy_selected_path(true) end,
+      { buffer = buf_id, desc = 'Copy relative path' })
+    vim.keymap.set('n', '<localleader>Y', function() copy_selected_path(false) end,
+      { buffer = buf_id, desc = 'Copy full path' })
     vim.keymap.set('n', '<localleader>i', view_images,
       { buffer = buf_id, desc = 'View images' })
     vim.keymap.set('n', '<localleader>r', refresh_view, { buffer = buf_id, desc = 'Refresh' })
