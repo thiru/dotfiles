@@ -14,8 +14,11 @@ vim.g.neovide_progress_bar_animation_speed = 400.0
 -- make the progress bar disappear faster
 vim.g.neovide_progress_bar_hide_delay = 0.1
 
-local function print_opacity()
-  print('Neovide opacity = ' .. vim.g.neovide_opacity)
+local function print_opacity(old_value)
+  local new_value = vim.g.neovide_opacity
+  if old_value ~= new_value then
+    vim.notify('Opacity changed: ' .. old_value .. ' -> ' .. new_value)
+  end
 end
 
 local function set_default_opacity()
@@ -27,18 +30,21 @@ local function set_default_opacity()
 end
 
 local function reset_opacity()
+  local old_value = vim.g.neovide_opacity
   set_default_opacity()
-  print_opacity()
+  print_opacity(old_value)
 end
 
 local function inc_opacity()
+  local old_value = vim.g.neovide_opacity
   vim.g.neovide_opacity = math.min(vim.g.neovide_opacity + c.opacity_step, 1)
-  print_opacity()
+  print_opacity(old_value)
 end
 
 local function dec_opacity()
+  local old_value = vim.g.neovide_opacity
   vim.g.neovide_opacity = math.max(vim.g.neovide_opacity - c.opacity_step, 0)
-  print_opacity()
+  print_opacity(old_value)
 end
 
 local function scale_factor_update(delta)
