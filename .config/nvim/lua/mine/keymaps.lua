@@ -182,7 +182,7 @@ vim.keymap.set('n', '<leader>yf', ':let @+ = expand("%")<CR>',
        { desc = 'Copy relative file path to system clipboard' })
 vim.keymap.set('n', '<leader>yF',
   function()
-    local path = vim.fn.fnamemodify(vim.fn.expand('%:p'), ':~')
+    local path = vim.fn.fnamemodify(vim.fn.expand('%'), ':p:~')
     vim.fn.setreg('+', path)
   end,
   { desc = 'Copy full file path to system clipboard' })
@@ -190,8 +190,10 @@ vim.keymap.set('n', '<leader>yF',
 -- Copy directory to system clipboard
 vim.keymap.set('n', '<leader>yd', ':let @+ = expand("%:h")<CR>',
        { desc = 'Copy relative directory path to system clipboard' })
-vim.keymap.set('n', '<leader>yD', ':let @+ = expand("%:p:h")<CR>',
-       { desc = 'Copy full directory path to system clipboard' })
+vim.keymap.set('n', '<leader>yD', function()
+  local path = vim.fn.fnamemodify(vim.fn.expand('%:h'), ':p:~')
+  vim.fn.setreg('+', path)
+end, { desc = 'Copy full directory path to system clipboard' })
 
 -- Copy statusline to system clipboard
 vim.keymap.set('n', '<leader>ys',
