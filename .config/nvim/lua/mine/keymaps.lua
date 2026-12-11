@@ -7,12 +7,14 @@ vim.keymap.set({ 'n', 'v' }, 's', '<Nop>', { silent = true })
 -- Enter command-line mode
 vim.keymap.set({'n', 'x'}, '<leader>;', ':', {desc='Enter command-linemode'})
 
--- Clear notifications, cmdline message, highlight
+-- Clear notifications, cmdline message, highlight, multicursor
 vim.keymap.set({'n', 'v'}, '<leader>/',
   function()
     vim.cmd('silent echo ""')
     vim.cmd('silent nohlsearch')
     require('mini.notify').clear()
+    local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
   end,
   {desc='Clear stuff...', silent=true})
 
