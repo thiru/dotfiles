@@ -4,5 +4,5 @@ return {
   opacity_default = 1.0,
   opacity_step = 0.05,
   scale_factor_delta_default = 1.025,
-  terminal_opacity_override = vim.env.NEOVIM_TERM_OPACITY or 0.95,
+  terminal_opacity_override = vim.env.NEOVIM_TERM_OPACITY or 1.0,
 }
