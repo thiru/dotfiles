@@ -7,6 +7,32 @@ vim.keymap.set({ 'n', 'v' }, 's', '<Nop>', { silent = true })
 -- Enter command-line mode
 vim.keymap.set({'n', 'x'}, '<leader>;', ':', {desc='Enter command-linemode'})
 
+-- Evaluate Lua under the cursor/selection and show its output
+local function evaluate_lua(code)
+  local chunk = loadstring('return ' .. code) or loadstring(code)
+  if not chunk then
+    vim.notify('Invalid Lua code', vim.log.levels.ERROR, { title = 'Lua evaluation' })
+    return
+  end
+
+  local ok, result = pcall(chunk)
+  if not ok then
+    vim.notify(tostring(result), vim.log.levels.ERROR, { title = 'Lua evaluation' })
+    return
+  end
+
+  vim.notify(vim.inspect(result), vim.log.levels.INFO, { title = 'Lua evaluation' })
+end
+
+vim.keymap.set('n', '<leader>l', function()
+  evaluate_lua(vim.api.nvim_get_current_line())
+end, { desc = 'Evaluate Lua line' })
+vim.keymap.set('x', '<leader>l', function()
+  local mode = vim.fn.mode()
+  local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
+  evaluate_lua(table.concat(lines, '\\n'))
+end, { desc = 'Evaluate Lua selection' })
+
 -- Clear notifications, cmdline message, highlight, multicursor
 vim.keymap.set({'n', 'v'}, '<leader>/',
   function()
