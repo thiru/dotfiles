@@ -25,6 +25,27 @@ function M.setup(plugin)
       vim.keymap.set('n', '<C-p>', 'k', { buffer = buf_id, desc = 'Move up' })
       vim.keymap.set('n', '<C-j>', 'j', { buffer = buf_id, desc = 'Move down' })
       vim.keymap.set('n', '<C-k>', 'k', { buffer = buf_id, desc = 'Move up' })
+      vim.keymap.set('n', '<CR>', function()
+        local entry = plugin.get_fs_entry()
+        if not entry then
+          vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+          return
+        end
+
+        if entry.fs_type == 'directory' then
+          plugin.go_in({ close_on_file = true })
+          return
+        end
+
+        local mime_type = vim.fn.system({ 'file', '--mime-type', '-bL', entry.path }):gsub('%s+$', '')
+        local is_text = vim.v.shell_error == 0
+          and (vim.startswith(mime_type, 'text/') or mime_type == 'application/json')
+        if is_text then
+          plugin.go_in({ close_on_file = true })
+        else
+          vim.ui.open(entry.path)
+        end
+      end, { buffer = buf_id, desc = 'Open text in Neovim, other files with default app' })
       vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
         { buffer = buf_id, desc = 'Select path and move to next entry' })
       vim.keymap.set('n', '<localleader><localleader>', bind_action(actions.open_with_os_default),

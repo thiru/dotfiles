@@ -9,7 +9,6 @@ local plugin = require('mini.files')
 plugin.setup({
   mappings = {
     go_in = '<C-l>',
-    go_in_plus = '<CR>',
     go_out = '<C-h>',
     synchronize = '<C-s>',
   },
