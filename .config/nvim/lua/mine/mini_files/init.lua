@@ -21,10 +21,10 @@ function M.setup(plugin)
       local buf_id = args.data.buf_id
       vim.keymap.set('n', '<ESC>', plugin.close, { buffer = buf_id, desc = 'Close' })
       vim.keymap.set('n', '<C-c>', plugin.close, { buffer = buf_id, desc = 'Close' })
-      vim.keymap.set('n', '<C-n>', 'j', { buffer = buf_id, desc = 'Move down' })
-      vim.keymap.set('n', '<C-p>', 'k', { buffer = buf_id, desc = 'Move up' })
-      vim.keymap.set('n', '<C-j>', 'j', { buffer = buf_id, desc = 'Move down' })
-      vim.keymap.set('n', '<C-k>', 'k', { buffer = buf_id, desc = 'Move up' })
+      vim.keymap.set('n', 'H', plugin.go_out, { buffer = buf_id, desc = 'Go out' })
+      vim.keymap.set('n', 'J', 'j', { buffer = buf_id, desc = 'Move down' })
+      vim.keymap.set('n', 'K', 'k', { buffer = buf_id, desc = 'Move up' })
+      vim.keymap.set('n', 'L', plugin.go_in, { buffer = buf_id, desc = 'Go in' })
       vim.keymap.set('n', '<CR>', function()
         local entry = plugin.get_fs_entry()
         if not entry then
@@ -45,7 +45,7 @@ function M.setup(plugin)
         else
           vim.ui.open(entry.path)
         end
-      end, { buffer = buf_id, desc = 'Open text in Neovim, other files with default app' })
+      end, { buffer = buf_id, desc = 'Open text files in Neovim, others with default app' })
       vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
         { buffer = buf_id, desc = 'Select path and move to next entry' })
       vim.keymap.set('n', '<localleader><localleader>', bind_action(actions.open_with_os_default),
@@ -71,6 +71,8 @@ function M.setup(plugin)
         { buffer = buf_id, desc = 'Shred files' })
       vim.keymap.set('n', '<localleader>v', bind_action(actions.play_videos, true),
         { buffer = buf_id, desc = 'Play videos' })
+      vim.keymap.set('n', '<localleader>q', plugin.close,
+        { buffer = buf_id, desc = 'Close' })
 
       require('mini.clue').ensure_buf_triggers(buf_id)
     end,
