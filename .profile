@@ -76,8 +76,8 @@ if [ -d "$HOME/.guix-profile/bin" ]; then
   PATH="$PATH:$HOME/.guix-profile/bin"
 fi
 
-# Add my custom scripts to PATH
-PATH="$PATH:$HOME/bin:$HOME/.local/bin:$HOME/scripts:$HOME/scripts/clojure/src/scripts"
+# My custom binaries and scripts:
+PATH="$HOME/bin:$HOME/.local/bin:$HOME/scripts:$HOME/scripts/clojure/src/scripts:$PATH"
 
 # Machine/user-specific config
 # ------------------------------------------------------------------------------
