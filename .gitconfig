@@ -42,6 +42,7 @@
   ui = auto
 [delta]
   navigate = true
+  light = true
 [diff]
   colorMoved = default
   tool = nvimdiff
