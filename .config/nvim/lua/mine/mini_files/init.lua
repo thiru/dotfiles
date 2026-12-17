@@ -21,6 +21,8 @@ function M.setup(plugin)
       local buf_id = args.data.buf_id
       vim.keymap.set('n', '<ESC>', plugin.close, { buffer = buf_id, desc = 'Close' })
       vim.keymap.set('n', '<C-c>', plugin.close, { buffer = buf_id, desc = 'Close' })
+      vim.keymap.set('n', '<Right>', plugin.go_in, { buffer = buf_id, desc = 'Go in' })
+      vim.keymap.set('n', '<Left>', plugin.go_out, { buffer = buf_id, desc = 'Go out' })
       vim.keymap.set('n', 'H', plugin.go_out, { buffer = buf_id, desc = 'Go out' })
       vim.keymap.set('n', 'J', 'j', { buffer = buf_id, desc = 'Move down' })
       vim.keymap.set('n', 'K', 'k', { buffer = buf_id, desc = 'Move up' })

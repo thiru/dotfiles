@@ -8,7 +8,6 @@ local plugin = require('mini.files')
 
 plugin.setup({
   mappings = {
-    go_in = '<Tab>',
     go_out = '-',
     synchronize = '<C-s>',
   },
