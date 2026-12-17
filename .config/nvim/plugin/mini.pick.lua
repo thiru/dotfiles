@@ -57,35 +57,50 @@ if not u.is_windows() then
 end
 
 vim.keymap.set('n', '<C-g>', function()
-  plugin.start({
-    source = {
-      items = function()
-        local dirs = vim.fn.systemlist("fd --follow --type directory --hidden --max-depth 4 . $HOME")
-        -- Prefer git repositories (directories containing a .git subdirectory)
-        local repos, rest = {}, {}
-        for _, dir in ipairs(dirs) do
-          table.insert(vim.uv.fs_stat(dir .. '/.git') and repos or rest, dir)
-        end
-        return vim.list_extend(repos, rest)
-      end,
-      name = 'Goto -> ',
-      choose = function(item)
-        vim.cmd('tcd ' .. vim.fn.fnameescape(item))
-      end,
-    },
-  })
-end, {desc = 'Change directory (from $HOME)'})
+  local cwd = vim.fn.getcwd()
+  local scopes = {
+    { label = '$HOME', path = vim.fn.expand('$HOME'), max_depth = 4, prioritize_git = true },
+    { label = cwd, path = cwd },
+    { label = '/', path = '/', max_depth = 4, prioritize_git = true },
+  }
+  local scope_index = 1
 
-vim.keymap.set('n', '<leader><C-g>', function()
+  local function picker_name()
+    return 'Searching: ' .. scopes[scope_index].label
+  end
+
+  local function get_dirs()
+    local scope = scopes[scope_index]
+    local command = 'fd --follow --type directory --hidden'
+    if scope.max_depth then command = command .. ' --max-depth ' .. scope.max_depth end
+    local dirs = vim.fn.systemlist(command .. ' . ' .. vim.fn.shellescape(scope.path))
+
+    if not scope.prioritize_git then return dirs end
+    -- Prefer git repositories (directories containing a .git subdirectory)
+    local repos, rest = {}, {}
+    for _, dir in ipairs(dirs) do
+      table.insert(vim.uv.fs_stat(dir .. '/.git') and repos or rest, dir)
+    end
+    return vim.list_extend(repos, rest)
+  end
+
   plugin.start({
     source = {
-      items = function()
-        return vim.fn.systemlist("fd --follow --type directory --hidden .")
-      end,
-      name = 'Goto -> ',
+      items = get_dirs,
+      name = picker_name(),
       choose = function(item)
         vim.cmd('tcd ' .. vim.fn.fnameescape(item))
       end,
     },
+    mappings = {
+      cycle_root = {
+        char = '<C-r>',
+        func = function()
+          scope_index = scope_index % #scopes + 1
+          plugin.set_picker_items(get_dirs())
+          plugin.set_picker_opts({ source = { name = picker_name() } })
+        end,
+      },
+    },
   })
-end, {desc = 'Change directory (relative to CWD)'})
+end, {desc = 'Change directory (cycle $HOME, CWD, /)'})
