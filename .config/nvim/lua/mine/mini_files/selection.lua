@@ -75,6 +75,16 @@ function M.get_selected_paths()
   return vim.deepcopy(order)
 end
 
+--- Remove selections for paths that no longer exist.
+function M.prune()
+  for path in pairs(selected) do
+    if not vim.uv.fs_lstat(path) then
+      unmark_path(path)
+      remove_path(path)
+    end
+  end
+end
+
 --- Return toggled paths, or the cursor path when nothing is toggled.
 function M.get_paths(plugin)
   if #order > 0 then return M.get_selected_paths() end
