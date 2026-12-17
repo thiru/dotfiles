@@ -24,6 +24,23 @@ local archive_commands = {
 local archive_extensions = vim.tbl_keys(archive_commands)
 table.sort(archive_extensions, function(a, b) return #a > #b end)
 
+local archive_creation_formats = {
+  ['.tar'] = { 'tar', '-cvf' },
+  ['.tar.gz'] = { 'tar', '-czvf' },
+  ['.tgz'] = { 'tar', '-czvf' },
+  ['.tar.bz'] = { 'tar', '-cjvf' },
+  ['.tar.bz2'] = { 'tar', '-cjvf' },
+  ['.tbz'] = { 'tar', '-cjvf' },
+  ['.tbz2'] = { 'tar', '-cjvf' },
+  ['.tar.xz'] = { 'tar', '-cJvf' },
+  ['.txz'] = { 'tar', '-cJvf' },
+  ['.tar.zst'] = { 'tar', '--zstd', '-cvf' },
+  ['.tzst'] = { 'tar', '--zstd', '-cvf' },
+  ['.zip'] = { 'zip', '-r' },
+}
+local archive_creation_extensions = vim.tbl_keys(archive_creation_formats)
+table.sort(archive_creation_extensions, function(a, b) return #a > #b end)
+
 local function get_selected_entry(plugin)
   local entry = plugin.get_fs_entry()
   if not entry then vim.notify('No filesystem entry under cursor') end
@@ -414,6 +431,106 @@ function M.extract_archive(plugin, refresh_view)
     vim.fs.dirname(paths[1]),
     failure_message
   )
+end
+
+local function common_parent(paths)
+  local parent = vim.fs.dirname(paths[1])
+  for i = 2, #paths do
+    while not vim.fs.relpath(parent, paths[i]) do
+      local next_parent = vim.fs.dirname(parent)
+      if next_parent == parent then return nil end
+      parent = next_parent
+    end
+  end
+  return parent
+end
+
+function M.create_archive(plugin, refresh_view)
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
+
+  local root = common_parent(paths)
+  if not root then
+    vim.notify('Selected items must share a filesystem root', vim.log.levels.ERROR)
+    return
+  end
+
+  local base_name = #paths == 1 and vim.fs.basename(paths[1]) or 'archive'
+  local default_path = vim.fs.joinpath(vim.fs.dirname(paths[1]), base_name .. '.tar.gz')
+  vim.ui.input({
+    prompt = 'Create archive (.tar.gz, .zip): ',
+    default = default_path,
+    completion = 'file',
+  }, function(input)
+    if not input or input == '' then return end
+
+    local archive_path = vim.fs.normalize(vim.fn.fnamemodify(input, ':p'))
+    local archive_format
+    for _, extension in ipairs(archive_creation_extensions) do
+      if vim.endswith(archive_path:lower(), extension) then
+        archive_format = archive_creation_formats[extension]
+        break
+      end
+    end
+    if not archive_format then
+      vim.notify(
+        'Archive name must end in .tar, .tar.gz, .tgz, .tar.bz, .tar.bz2, .tbz, .tbz2, .tar.xz, .txz, .tar.zst, .tzst, or .zip',
+        vim.log.levels.ERROR
+      )
+      return
+    end
+
+    local archive_parent = vim.fs.dirname(archive_path)
+    local parent_stat = vim.uv.fs_stat(archive_parent)
+    if not parent_stat or parent_stat.type ~= 'directory' then
+      vim.notify('Archive destination must be an existing directory', vim.log.levels.ERROR)
+      return
+    end
+    if vim.uv.fs_lstat(archive_path) then
+      vim.notify('Archive already exists: ' .. archive_path, vim.log.levels.ERROR)
+      return
+    end
+
+    local archive_real = vim.fs.joinpath(vim.uv.fs_realpath(archive_parent) or archive_parent,
+      vim.fs.basename(archive_path))
+    local members = {}
+    for _, path in ipairs(paths) do
+      local relative = vim.fs.relpath(root, path)
+      if not relative then
+        vim.notify('Could not make selected paths relative to a common directory', vim.log.levels.ERROR)
+        return
+      end
+
+      local stat = vim.uv.fs_stat(path)
+      local real_path = stat and stat.type == 'directory' and vim.uv.fs_realpath(path)
+      if real_path and (real_path == archive_real or vim.fs.relpath(real_path, archive_real)) then
+        vim.notify('Archive cannot be created inside a selected directory', vim.log.levels.ERROR)
+        return
+      end
+      if relative:sub(1, 1) == '-' then relative = './' .. relative end
+      members[#members + 1] = relative
+    end
+
+    local command = vim.deepcopy(archive_format)
+    command[#command + 1] = archive_path
+    if command[1] == 'tar' then
+      vim.list_extend(command, { '-C', root, '--' })
+    else
+      command[#command + 1] = '--'
+    end
+    vim.list_extend(command, members)
+
+    run_interactive_command(
+      plugin,
+      refresh_view,
+      command,
+      root,
+      'Failed to create ' .. vim.fs.basename(archive_path)
+    )
+  end)
 end
 
 function M.play_videos(plugin, refresh_view)
