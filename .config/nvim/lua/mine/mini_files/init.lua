@@ -64,7 +64,7 @@ function M.setup(plugin)
       vim.keymap.set('n', '<localleader>t', bind_action(actions.open_terminal, true),
         { buffer = buf_id, desc = 'Open terminal' })
       vim.keymap.set('n', '<localleader>e', bind_action(actions.extract_archive, true),
-        { buffer = buf_id, desc = 'Extract archive' })
+        { buffer = buf_id, desc = 'Extract archive(s)' })
       vim.keymap.set('n', '<localleader>y', bind_action(actions.copy_relative_path),
         { buffer = buf_id, desc = 'Copy path (relative)' })
       vim.keymap.set('n', '<localleader>Y', bind_action(actions.copy_full_path),

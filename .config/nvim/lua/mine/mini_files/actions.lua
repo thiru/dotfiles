@@ -120,27 +120,54 @@ function M.open_terminal(plugin, refresh_view)
 end
 
 function M.extract_archive(plugin, refresh_view)
-  local entry = get_selected_entry(plugin)
-  if not entry then return end
-
-  local command
-  for _, extension in ipairs(archive_extensions) do
-    if vim.endswith(entry.name, extension) then
-      command = vim.list_extend(vim.deepcopy(archive_commands[extension]), { entry.name })
-      break
-    end
-  end
-  if not command then
-    vim.notify('Unsupported archive: ' .. entry.name, vim.log.levels.WARN)
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
     return
   end
+
+  local commands, supported_names, unsupported_names = {}, {}, {}
+  for _, path in ipairs(paths) do
+    local name = vim.fs.basename(path)
+    local archive_command
+    for _, extension in ipairs(archive_extensions) do
+      if vim.endswith(name, extension) then
+        archive_command = vim.deepcopy(archive_commands[extension])
+        archive_command[#archive_command + 1] = name
+        break
+      end
+    end
+
+    if archive_command then
+      local escaped_command = vim.tbl_map(function(arg) return vim.fn.shellescape(arg) end, archive_command)
+      commands[#commands + 1] = ('(cd %s && %s) || status=1'):format(
+        vim.fn.shellescape(vim.fs.dirname(path)),
+        table.concat(escaped_command, ' ')
+      )
+      supported_names[#supported_names + 1] = name
+    else
+      unsupported_names[#unsupported_names + 1] = name
+    end
+  end
+
+  if #unsupported_names > 0 then
+    vim.notify('Unsupported archive(s): ' .. table.concat(unsupported_names, ', '), vim.log.levels.WARN)
+  end
+  if #commands == 0 then return end
+
+  table.insert(commands, 1, 'status=0')
+  commands[#commands + 1] = 'exit "$status"'
+  local shell_command = { vim.o.shell, vim.o.shellcmdflag, table.concat(commands, '\n') }
+  local failure_message = #supported_names == 1
+    and ('Failed to extract ' .. supported_names[1])
+    or 'Failed to extract selected archives'
 
   run_interactive_command(
     plugin,
     refresh_view,
-    command,
-    vim.fs.dirname(entry.path),
-    'Failed to extract ' .. entry.name
+    shell_command,
+    vim.fs.dirname(paths[1]),
+    failure_message
   )
 end
 
@@ -170,13 +197,7 @@ function M.shred(plugin, refresh_view)
   end
 
   local command = vim.list_extend({ 'bleachbit', '-s' }, paths)
-  run_system_command(
-    refresh_view,
-    command,
-    vim.uv.cwd(),
-    'shred complete',
-    'shred error'
-  )
+  run_interactive_command(plugin, refresh_view, command, vim.uv.cwd(), 'shred error')
 end
 
 function M.view_images(plugin, refresh_view)
