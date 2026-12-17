@@ -69,6 +69,8 @@ function M.setup(plugin)
         { buffer = buf_id, desc = 'Copy path (relative)' })
       vim.keymap.set('n', '<localleader>Y', bind_action(actions.copy_full_path),
         { buffer = buf_id, desc = 'Copy path (absolute)' })
+      vim.keymap.set('n', '<localleader>f', bind_action(actions.show_info),
+        { buffer = buf_id, desc = 'Show file info and size' })
       vim.keymap.set('n', '<localleader>i', bind_action(actions.view_images, true),
         { buffer = buf_id, desc = 'View images' })
       vim.keymap.set('n', '<localleader>r', view.refresh, { buffer = buf_id, desc = 'Refresh' })

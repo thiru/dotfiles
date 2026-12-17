@@ -106,6 +106,101 @@ function M.copy_full_path(plugin)
   vim.notify(('Copied %d path%s'):format(#paths, #paths == 1 and '' or 's'), vim.log.levels.INFO)
 end
 
+local function format_size(bytes)
+  local units = { 'B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB' }
+  local size = bytes
+  for i, unit in ipairs(units) do
+    if size < 1024 or i == #units then
+      return i == 1 and ('%d %s'):format(size, unit) or ('%.1f %s'):format(size, unit)
+    end
+    size = size / 1024
+  end
+end
+
+local function is_descendant(path, parent)
+  if path == parent then return false end
+  local prefix = parent == '/' and '/' or (parent .. '/')
+  return vim.startswith(path, prefix)
+end
+
+local function get_directory_size(path)
+  local scanner, err = vim.uv.fs_scandir(path)
+  if not scanner then return nil, err end
+
+  local total = 0
+  while true do
+    local name = vim.uv.fs_scandir_next(scanner)
+    if not name then return total end
+
+    local child = vim.fs.joinpath(path, name)
+    local stat, stat_err = vim.uv.fs_lstat(child)
+    if not stat then return nil, stat_err end
+
+    local size = stat.size or 0
+    if stat.type == 'directory' then
+      size, stat_err = get_directory_size(child)
+      if not size then return nil, stat_err end
+    end
+    total = total + size
+  end
+end
+
+function M.show_info(plugin)
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
+
+  local details, remaining = {}, #paths
+  local function finish_one(index, detail)
+    details[index] = detail
+    remaining = remaining - 1
+    if remaining > 0 then return end
+
+    local total, has_missing_size = 0, false
+    for i, item in ipairs(details) do
+      if item.size then
+        local nested = false
+        for j, parent in ipairs(details) do
+          if i ~= j and parent.kind == 'directory' and parent.size and is_descendant(item.path, parent.path) then
+            nested = true
+            break
+          end
+        end
+        if not nested then total = total + item.size end
+      else
+        has_missing_size = true
+      end
+    end
+
+    local output = (has_missing_size and '~' or '') .. format_size(total)
+    if #details == 1 and details[1].kind == 'file' and details[1].modified ~= 'unknown' then
+      output = output .. ' │ ' .. details[1].modified
+    end
+    vim.notify(output, vim.log.levels.INFO)
+  end
+
+  for i, path in ipairs(paths) do
+    local index, item_path = i, path
+    local stat = vim.uv.fs_stat(item_path)
+    if not stat then
+      finish_one(index, { path = item_path, kind = 'missing', modified = 'unknown', error = 'Path no longer exists' })
+    else
+      local detail = {
+        path = item_path,
+        kind = stat.type or 'unknown',
+        size = stat.size,
+        modified = stat.mtime and os.date('%Y-%m-%d %H:%M:%S', stat.mtime.sec) or 'unknown',
+      }
+      if detail.kind == 'directory' then
+        detail.size, detail.error = get_directory_size(item_path)
+      end
+      finish_one(index, detail)
+    end
+  end
+end
+
 function M.open_with_os_default(plugin)
   local entry = get_selected_entry(plugin)
   if entry then vim.ui.open(entry.path) end
