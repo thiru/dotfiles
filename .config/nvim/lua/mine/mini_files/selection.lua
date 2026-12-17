@@ -33,19 +33,13 @@ local function unmark_path(path)
   selected[path] = nil
 end
 
-local function move_to_next_entry(plugin)
+local function move_down_one_row()
   local win_id = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(win_id)
   local line_count = vim.api.nvim_buf_line_count(vim.api.nvim_win_get_buf(win_id))
-
-  for offset = 1, line_count - 1 do
-    local row = ((cursor[1] - 1 + offset) % line_count) + 1
-    vim.api.nvim_win_set_cursor(win_id, { row, 0 })
-    local entry = plugin.get_fs_entry()
-    if entry and not selected[normalize(entry.path)] then return end
+  if cursor[1] < line_count then
+    vim.api.nvim_win_set_cursor(win_id, { cursor[1] + 1, 0 })
   end
-
-  vim.api.nvim_win_set_cursor(win_id, cursor)
 end
 
 function M.toggle(plugin)
@@ -59,7 +53,7 @@ function M.toggle(plugin)
   if selected[path] then
     unmark_path(path)
     remove_path(path)
-    move_to_next_entry(plugin)
+    move_down_one_row()
     return
   end
 
@@ -67,7 +61,7 @@ function M.toggle(plugin)
   local row = vim.api.nvim_win_get_cursor(0)[1] - 1
   mark_path(path, buf_id, row)
   order[#order + 1] = path
-  move_to_next_entry(plugin)
+  move_down_one_row()
 end
 
 --- Return explicitly toggled paths, in the order they were selected.
