@@ -82,6 +82,144 @@ local function run_interactive_command(plugin, refresh_view, command, cwd, failu
   vim.cmd('startinsert')
 end
 
+local function copy_path(source, destination)
+  local stat, err = vim.uv.fs_lstat(source)
+  if not stat then return false, err end
+
+  if stat.type == 'link' then
+    local target
+    target, err = vim.uv.fs_readlink(source)
+    if not target then return false, err end
+
+    local target_stat = vim.uv.fs_stat(source)
+    local flags
+    if vim.fn.has('win32') == 1 and target_stat and target_stat.type == 'directory' then
+      target = vim.uv.fs_realpath(source) or target
+      flags = { junction = true }
+    end
+    return vim.uv.fs_symlink(target, destination, flags)
+  end
+
+  if stat.type == 'directory' then
+    local ok
+    ok, err = vim.uv.fs_mkdir(destination, stat.mode % 4096)
+    if not ok then return false, err end
+
+    local scanner
+    scanner, err = vim.uv.fs_scandir(source)
+    if not scanner then
+      vim.fn.delete(destination, 'rf')
+      return false, err
+    end
+
+    while true do
+      local name = vim.uv.fs_scandir_next(scanner)
+      if not name then break end
+      ok, err = copy_path(vim.fs.joinpath(source, name), vim.fs.joinpath(destination, name))
+      if not ok then
+        vim.fn.delete(destination, 'rf')
+        return false, err
+      end
+    end
+    return true
+  end
+
+  if stat.type == 'file' then
+    return vim.uv.fs_copyfile(source, destination, { excl = true })
+  end
+  return false, 'Unsupported filesystem entry type: ' .. tostring(stat.type)
+end
+
+local function move_path(source, destination)
+  local ok, err, err_name = vim.uv.fs_rename(source, destination)
+  if ok then return true end
+  if err_name ~= 'EXDEV' then return false, err end
+
+  ok, err = copy_path(source, destination)
+  if not ok then return false, err end
+  if vim.fn.delete(source, 'rf') ~= 0 then
+    vim.fn.delete(destination, 'rf')
+    return false, 'Could not remove source after copying it'
+  end
+  return true
+end
+
+local function transfer_paths(plugin, refresh_view, operation)
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
+
+  local verb = operation == 'copy' and 'Copy' or 'Move'
+  vim.ui.input({
+    prompt = verb .. ' to directory: ',
+    default = vim.fn.getcwd(),
+    completion = 'dir',
+  }, function(input)
+    if not input or input == '' then return end
+
+    local destination = vim.fs.normalize(vim.fn.fnamemodify(input, ':p'))
+    local destination_stat = vim.uv.fs_stat(destination)
+    if not destination_stat or destination_stat.type ~= 'directory' then
+      vim.notify('Destination must be an existing directory', vim.log.levels.ERROR)
+      return
+    end
+
+    local completed, failures = 0, {}
+    for _, source in ipairs(paths) do
+      local name = vim.fs.basename(source)
+      local target = vim.fs.joinpath(destination, name)
+      local source_stat = vim.uv.fs_stat(source)
+      local destination_real = vim.uv.fs_realpath(destination)
+      local source_real = source_stat and source_stat.type == 'directory' and vim.uv.fs_realpath(source)
+      local target_exists = vim.uv.fs_lstat(target) ~= nil
+      local inside_source = source_real
+        and destination_real
+        and (source_real == destination_real or vim.fs.relpath(source_real, destination_real) ~= nil)
+
+      local ok, err
+      if name == '' then
+        err = 'Cannot transfer filesystem root'
+      elseif target_exists then
+        err = 'Destination already exists'
+      elseif inside_source then
+        err = 'Cannot transfer a directory into itself'
+      else
+        if operation == 'copy' then
+          ok, err = copy_path(source, target)
+        else
+          ok, err = move_path(source, target)
+        end
+      end
+
+      if ok then
+        completed = completed + 1
+      else
+        failures[#failures + 1] = ('%s: %s'):format(name, err or 'transfer failed')
+      end
+    end
+
+    if completed > 0 then refresh_view() end
+    local message = ('%s %d of %d item%s'):format(
+      operation == 'copy' and 'Copied' or 'Moved',
+      completed,
+      #paths,
+      #paths == 1 and '' or 's'
+    )
+    if #failures > 0 then message = message .. '\n' .. table.concat(failures, '\n') end
+    vim.notify(message, #failures > 0 and vim.log.levels.WARN or vim.log.levels.INFO)
+  end)
+end
+
+function M.copy_to_directory(plugin, refresh_view)
+  transfer_paths(plugin, refresh_view, 'copy')
+end
+
+function M.move_to_directory(plugin, refresh_view)
+  transfer_paths(plugin, refresh_view, 'move')
+end
+
 function M.copy_relative_path(plugin)
   local paths = selection.get_paths(plugin)
   if #paths == 0 then
