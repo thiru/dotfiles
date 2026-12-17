@@ -56,7 +56,7 @@ function M.setup(plugin)
       vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
         { buffer = buf_id, desc = 'Select path and move to next entry' })
       vim.keymap.set('n', '<localleader><localleader>', bind_action(actions.open_with_os_default),
-        { buffer = buf_id, desc = 'Open with default app' })
+        { buffer = buf_id, desc = 'Open selected with default app' })
       vim.keymap.set('n', '<localleader>.', view.toggle_dotfiles,
         { buffer = buf_id, desc = 'Toggle hidden files' })
       vim.keymap.set('n', '<localleader>M', selection.clear,

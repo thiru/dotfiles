@@ -340,8 +340,20 @@ function M.show_info(plugin)
 end
 
 function M.open_with_os_default(plugin)
-  local entry = get_selected_entry(plugin)
-  if entry then vim.ui.open(entry.path) end
+  local paths = selection.get_paths(plugin)
+  if #paths == 0 then
+    vim.notify('No filesystem entry under cursor', vim.log.levels.WARN)
+    return
+  end
+
+  local failures = {}
+  for _, path in ipairs(paths) do
+    local _, err = vim.ui.open(path)
+    if err then failures[#failures + 1] = ('%s: %s'):format(path, err) end
+  end
+  if #failures > 0 then
+    vim.notify(table.concat(failures, '\n'), vim.log.levels.ERROR)
+  end
 end
 
 function M.open_terminal(plugin, refresh_view)
