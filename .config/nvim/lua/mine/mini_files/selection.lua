@@ -19,7 +19,7 @@ end
 
 local function mark_path(path, buf_id, row)
   local mark_id = vim.api.nvim_buf_set_extmark(buf_id, namespace, row, 0, {
-    virt_text = { { '  ✓ selected', 'DiagnosticOk' } },
+    virt_text = { { '✓', 'DiagnosticOk' } },
     virt_text_pos = 'eol',
   })
   selected[path] = { buf_id = buf_id, mark_id = mark_id }
