@@ -26,8 +26,6 @@ function M.setup(plugin)
       local buf_id = args.data.buf_id
       vim.keymap.set('n', '<ESC>', plugin.close, { buffer = buf_id, desc = 'Close' })
       vim.keymap.set('n', '<C-c>', plugin.close, { buffer = buf_id, desc = 'Close' })
-      vim.keymap.set('n', '<Right>', plugin.go_in, { buffer = buf_id, desc = 'Go in' })
-      vim.keymap.set('n', '<Left>', plugin.go_out, { buffer = buf_id, desc = 'Go out' })
       vim.keymap.set('n', 'H', plugin.go_out, { buffer = buf_id, desc = 'Go out' })
       vim.keymap.set('n', 'J', 'j', { buffer = buf_id, desc = 'Move down' })
       vim.keymap.set('n', 'K', 'k', { buffer = buf_id, desc = 'Move up' })
@@ -53,39 +51,40 @@ function M.setup(plugin)
           vim.ui.open(entry.path)
         end
       end, { buffer = buf_id, desc = 'Open text files in Neovim, others with default app' })
-      vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
-        { buffer = buf_id, desc = 'Select path and move to next entry' })
-      vim.keymap.set('n', '<localleader><localleader>', bind_action(actions.open_with_os_default),
-        { buffer = buf_id, desc = 'Open selected with default app' })
+      vim.keymap.set('n', '<localleader><localleader>', view.refresh,
+        { buffer = buf_id, desc = 'Refresh' })
+      vim.keymap.set('n', '<localleader><leader>', bind_action(actions.open_with_os_default),
+        { buffer = buf_id, desc = 'Open with default app(s)' })
       vim.keymap.set('n', '<localleader>.', view.toggle_dotfiles,
-        { buffer = buf_id, desc = 'Toggle hidden files' })
-      vim.keymap.set('n', '<localleader>M', selection.clear,
-        { buffer = buf_id, desc = 'Clear selections' })
-      vim.keymap.set('n', '<localleader>t', bind_action(actions.open_terminal, true),
-        { buffer = buf_id, desc = 'Open terminal' })
-      vim.keymap.set('n', '<localleader>e', bind_action(actions.extract_archive, true),
-        { buffer = buf_id, desc = 'Extract archive(s)' })
-      vim.keymap.set('n', '<localleader>a', bind_action(actions.create_archive, true),
-        { buffer = buf_id, desc = 'Create archive from selection' })
-      vim.keymap.set('n', '<localleader>y', bind_action(actions.copy_relative_path),
-        { buffer = buf_id, desc = 'Copy path (relative)' })
-      vim.keymap.set('n', '<localleader>Y', bind_action(actions.copy_full_path),
-        { buffer = buf_id, desc = 'Copy path (absolute)' })
-      vim.keymap.set('n', '<localleader>f', bind_action(actions.show_info),
-        { buffer = buf_id, desc = 'Show file info and size' })
-      vim.keymap.set('n', '<localleader>p', bind_action(actions.copy_to_directory, true),
-        { buffer = buf_id, desc = 'Copy selected to directory' })
-      vim.keymap.set('n', '<localleader>m', bind_action(actions.move_to_directory, true),
-        { buffer = buf_id, desc = 'Move selected to directory' })
-      vim.keymap.set('n', '<localleader>i', bind_action(actions.view_images, true),
-        { buffer = buf_id, desc = 'View images' })
-      vim.keymap.set('n', '<localleader>r', view.refresh, { buffer = buf_id, desc = 'Refresh' })
+        { buffer = buf_id, desc = 'Hidden file toggle' })
+      vim.keymap.set('n', '<localleader>ac', bind_action(actions.create_archive, true),
+        { buffer = buf_id, desc = 'Archive - create' })
+      vim.keymap.set('n', '<localleader>ae', bind_action(actions.extract_archive, true),
+        { buffer = buf_id, desc = 'Archive - extract' })
       vim.keymap.set('n', '<localleader>c', bind_action(actions.change_working_directory),
-        { buffer = buf_id, desc = 'Set CWD' })
+        { buffer = buf_id, desc = 'CWD - set' })
+      vim.keymap.set('n', 'm', function() selection.toggle(plugin) end,
+        { buffer = buf_id, desc = 'Mark - for selection' })
+      vim.keymap.set('n', '<localleader>m', selection.clear,
+        { buffer = buf_id, desc = 'Mark - clear all' })
+      vim.keymap.set('n', '<localleader>f', bind_action(actions.show_info),
+        { buffer = buf_id, desc = 'File info' })
+      vim.keymap.set('n', '<localleader>p', bind_action(actions.copy_to_directory, true),
+        { buffer = buf_id, desc = 'Copy to dir' })
+      vim.keymap.set('n', '<localleader>o', bind_action(actions.move_to_directory, true),
+        { buffer = buf_id, desc = 'Move to dir' })
+      vim.keymap.set('n', '<localleader>i', bind_action(actions.view_images, true),
+        { buffer = buf_id, desc = 'Image viewer' })
       vim.keymap.set('n', '<localleader>x', bind_action(actions.shred, true),
-        { buffer = buf_id, desc = 'Shred files' })
+        { buffer = buf_id, desc = 'Shred paths' })
+      vim.keymap.set('n', '<localleader>t', bind_action(actions.open_terminal, true),
+        { buffer = buf_id, desc = 'Terminal here' })
       vim.keymap.set('n', '<localleader>v', bind_action(actions.play_videos, true),
-        { buffer = buf_id, desc = 'Play videos' })
+        { buffer = buf_id, desc = 'Video viewer' })
+      vim.keymap.set('n', '<localleader>Y', bind_action(actions.copy_full_path),
+        { buffer = buf_id, desc = 'Copy path - absolute' })
+      vim.keymap.set('n', '<localleader>y', bind_action(actions.copy_relative_path),
+        { buffer = buf_id, desc = 'Copy path - relative' })
       vim.keymap.set('n', '<localleader>q', plugin.close,
         { buffer = buf_id, desc = 'Close' })
 
