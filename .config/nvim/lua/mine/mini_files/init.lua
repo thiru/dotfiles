@@ -17,7 +17,10 @@ function M.setup(plugin)
 
   vim.api.nvim_create_autocmd('User', {
     pattern = 'MiniFilesBufferUpdate',
-    callback = selection.prune,
+    callback = function(args)
+      selection.prune()
+      selection.render(plugin, args.data.buf_id)
+    end,
   })
 
   vim.api.nvim_create_autocmd('User', {
