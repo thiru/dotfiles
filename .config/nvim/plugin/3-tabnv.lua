@@ -1,6 +1,3 @@
-local u = require('mine.utils')
-local c = require('mine.constants')
-
 local local_dir = vim.fn.stdpath("config") .. '/pack/mine/opt/tabnv.nvim'
 
 if vim.fn.isdirectory(local_dir) == 1 then
