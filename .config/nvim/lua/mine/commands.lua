@@ -43,6 +43,7 @@ end
 
 local function strip_trailing_whitespace()
   vim.cmd(':%s/\\s\\+$//e')
+  vim.cmd('nohlsearch')
 end
 
 vim.api.nvim_create_user_command(
