@@ -5,6 +5,12 @@
 
 local c = require('mine.constants')
 
+-- local padding = 400
+-- vim.g.neovide_padding_top = padding
+-- vim.g.neovide_padding_bottom = padding
+-- vim.g.neovide_padding_right = padding
+-- vim.g.neovide_padding_left = padding
+
 -- just need this in macos
 vim.g.neovide_hide_mouse_when_typing = true
 
