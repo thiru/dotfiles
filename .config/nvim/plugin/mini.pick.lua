@@ -58,15 +58,24 @@ end
 
 vim.keymap.set('n', '<C-g>', function()
   local cwd = vim.fn.getcwd()
+  local home = vim.fn.expand('~')
+  local function display_path(path)
+    if path == home then return '~' end
+    if path:sub(1, #home + 1) == home .. '/' then
+      return '~' .. path:sub(#home + 1)
+    end
+    return path
+  end
+
   local scopes = {
-    { label = '$HOME', path = vim.fn.expand('$HOME'), max_depth = 4, prioritize_git = true },
+    { label = '~', path = home, max_depth = 4, prioritize_git = true },
     { label = cwd, path = cwd },
     { label = '/', path = '/', max_depth = 4, prioritize_git = true },
   }
   local scope_index = 1
 
   local function picker_name()
-    return 'Searching: ' .. scopes[scope_index].label
+    return 'Searching: ' .. display_path(scopes[scope_index].label)
   end
 
   local function get_dirs()
@@ -75,13 +84,19 @@ vim.keymap.set('n', '<C-g>', function()
     if scope.max_depth then command = command .. ' --max-depth ' .. scope.max_depth end
     local dirs = vim.fn.systemlist(command .. ' . ' .. vim.fn.shellescape(scope.path))
 
-    if not scope.prioritize_git then return dirs end
-    -- Prefer git repositories (directories containing a .git subdirectory)
-    local repos, rest = {}, {}
-    for _, dir in ipairs(dirs) do
-      table.insert(vim.uv.fs_stat(dir .. '/.git') and repos or rest, dir)
+    if scope.prioritize_git then
+      -- Prefer git repositories (directories containing a .git subdirectory)
+      local repos, rest = {}, {}
+      for _, dir in ipairs(dirs) do
+        table.insert(vim.uv.fs_stat(dir .. '/.git') and repos or rest, dir)
+      end
+      dirs = vim.list_extend(repos, rest)
     end
-    return vim.list_extend(repos, rest)
+
+    for i, dir in ipairs(dirs) do
+      dirs[i] = display_path(dir)
+    end
+    return dirs
   end
 
   plugin.start({
@@ -89,6 +104,11 @@ vim.keymap.set('n', '<C-g>', function()
       items = get_dirs,
       name = picker_name(),
       choose = function(item)
+        if item == '~' then
+          item = home
+        elseif item:sub(1, 2) == '~/' then
+          item = home .. item:sub(2)
+        end
         vim.cmd('tcd ' .. vim.fn.fnameescape(item))
       end,
     },
@@ -103,4 +123,4 @@ vim.keymap.set('n', '<C-g>', function()
       },
     },
   })
-end, {desc = 'Change directory (cycle $HOME, CWD, /)'})
+end, {desc = 'Change directory (cycle ~, CWD, /)'})
