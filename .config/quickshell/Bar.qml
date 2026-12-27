@@ -47,9 +47,11 @@ Scope {
         anchors.left: workspaceSwitcher.right
         anchors.leftMargin: Style.componentHorizontalMargin
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, Math.max(0, systemWidgets.x - x - Style.componentHorizontalMargin))
       }
 
       SystemWidgets {
+        id: systemWidgets
         panelWindow: barWindow
         idleInhibited: idleInhibitor.enabled
         onToggleIdleInhibited: idleInhibitor.enabled = !idleInhibitor.enabled
