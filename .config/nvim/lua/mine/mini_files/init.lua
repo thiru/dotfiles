@@ -1,7 +1,9 @@
 local M = {}
 
 function M.setup(plugin)
-  local view = require('mine.mini_files.view').new(plugin)
+  local view_module = require('mine.mini_files.view')
+  view_module.setup(plugin)
+  local view = view_module.new(plugin)
   local actions = require('mine.mini_files.actions')
   local selection = require('mine.mini_files.selection')
 
