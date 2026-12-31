@@ -47,7 +47,8 @@ function M.setup(plugin)
 
         local mime_type = vim.fn.system({ 'file', '--mime-type', '-bL', entry.path }):gsub('%s+$', '')
         local is_text = vim.v.shell_error == 0
-          and (vim.startswith(mime_type, 'text/') or mime_type == 'application/json')
+          and (vim.startswith(mime_type, 'text/') or mime_type == 'application/json'
+            or mime_type == 'inode/x-empty' or mime_type == 'application/x-empty')
         if is_text then
           plugin.go_in({ close_on_file = true })
         else
