@@ -100,7 +100,7 @@ function M.setup(plugin)
     plugin.open(vim.api.nvim_buf_get_name(0), true)
   end, { desc = 'Open mini.files (Directory of Current File)' })
   vim.keymap.set('n', '<leader>O', function()
-    plugin.open(vim.uv.cwd(), true)
+    plugin.open(vim.uv.cwd(), false)
   end, { desc = 'Open mini.files (cwd)' })
 
 end
