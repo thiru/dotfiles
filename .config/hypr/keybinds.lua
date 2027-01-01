@@ -57,6 +57,7 @@ hl.bind(mod .. ' + CTRL + RETURN', hl.dsp.exec_cmd(terminal))
 
 -- Editor
 hl.bind(mod .. ' + V', hl.dsp.exec_cmd(editor))
+hl.bind(mod .. ' + G', hl.dsp.exec_cmd('neovide --chdir ~/Downloads -- -c \'lua require("mini.files").open()\''))
 
 -- Quick edit, copy/paste
 hl.bind(mod .. ' + E', hl.dsp.exec_cmd('neovide --wayland_app_id launcher -- +QuickEdit && ydotool key 29:1 47:1 47:0 29:0'))
