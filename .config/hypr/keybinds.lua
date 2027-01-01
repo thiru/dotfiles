@@ -7,8 +7,21 @@ local launcher = 'fuzzel'
 local terminal = 'kitty'
 local nvterm = 'neovide -- +TabnvStart'
 local curr_zoom = 1.0
-local layouts = { 'scrolling', 'dwindle', 'master' }
-local current_layout = 1
+local layouts = { 'scrolling', 'master' }
+local workspace_layouts = {}
+
+local function workspace_key(workspace)
+  return workspace.id or workspace.addressable_name or workspace.name
+end
+
+local function set_workspace_layout(workspace, layout)
+  local key = workspace_key(workspace)
+  local selector = workspace.addressable_name or workspace.name
+  if not key or not selector then return end
+
+  workspace_layouts[key] = layout
+  hl.workspace_rule({ workspace = selector, layout = layout })
+end
 
 local function zoom(diff)
   if diff then
@@ -20,8 +33,22 @@ local function zoom(diff)
 end
 
 local function cycle_layout()
-  current_layout = current_layout % #layouts + 1
-  hl.config({ general = { layout = layouts[current_layout] } })
+  local workspace = hl.get_active_workspace()
+  if not workspace then return end
+
+  local key = workspace_key(workspace)
+  if not key then return end
+
+  local current = workspace_layouts[key] or workspace.tiled_layout
+  local current_index = 0
+  for i, layout in ipairs(layouts) do
+    if layout == current then
+      current_index = i
+      break
+    end
+  end
+
+  set_workspace_layout(workspace, layouts[current_index % #layouts + 1])
 end
 
 -- Terminals
