@@ -7,6 +7,8 @@ local launcher = 'fuzzel'
 local terminal = 'kitty'
 local nvterm = 'neovide -- +TabnvStart'
 local curr_zoom = 1.0
+local layouts = { 'scrolling', 'dwindle', 'master' }
+local current_layout = 1
 
 local function zoom(diff)
   if diff then
@@ -15,6 +17,11 @@ local function zoom(diff)
   else
     hl.config({ cursor = { zoom_factor = 1 } })
   end
+end
+
+local function cycle_layout()
+  current_layout = current_layout % #layouts + 1
+  hl.config({ general = { layout = layouts[current_layout] } })
 end
 
 -- Terminals
@@ -53,6 +60,7 @@ hl.bind(mod .. ' + Q', hl.dsp.window.close())
 hl.bind(mod .. ' + CTRL + Q', hl.dsp.window.kill())
 hl.bind(mod .. ' + F', hl.dsp.window.fullscreen())
 hl.bind(mod .. ' + CTRL + F', hl.dsp.window.float({ action = 'toggle' }))
+hl.bind(mod .. ' + T', cycle_layout)
 hl.bind(mod .. ' + SPACE', hl.dsp.exec_cmd(launcher))
 
 -- Focus window left/right
