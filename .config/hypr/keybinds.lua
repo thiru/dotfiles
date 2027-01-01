@@ -48,7 +48,7 @@ hl.bind(mod .. ' + W', hl.dsp.exec_cmd('librewolf --new-window https://www.accuw
 -- Screenshot (select region)
 hl.bind(mod .. ' + S', hl.dsp.exec_cmd('omasnap'))
 
-hl.bind(mod .. ' + M', hl.dsp.exec_cmd('command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch "hl.dsp.exit()"'))
+hl.bind(mod .. ' + M', hl.dsp.exec_cmd('selection=$(printf "Cancel\\nExit Hyprland\\n" | fuzzel --dmenu --prompt "Confirm exit: ") && [ "$selection" = "Exit Hyprland" ] && (command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch "hl.dsp.exit()")'))
 hl.bind(mod .. ' + Q', hl.dsp.window.close())
 hl.bind(mod .. ' + CTRL + Q', hl.dsp.window.kill())
 hl.bind(mod .. ' + F', hl.dsp.window.fullscreen())
