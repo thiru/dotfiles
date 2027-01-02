@@ -7,6 +7,23 @@ function M.setup(plugin)
   local actions = require('mine.mini_files.actions')
   local selection = require('mine.mini_files.selection')
 
+  local function change_directory()
+    local state = plugin.get_explorer_state()
+    local base_path = state and state.branch[state.depth_focus]
+    if not base_path then
+      vim.notify('Could not determine mini.files directory', vim.log.levels.WARN)
+      return
+    end
+
+    require('tabnv').actions.change_directory({
+      label = vim.fn.fnamemodify(base_path, ':~'),
+      path = base_path,
+    }, function(path)
+      -- Let tabnv's vim.ui.select picker close before reopening mini.files.
+      vim.schedule(function() plugin.open(path) end)
+    end)
+  end
+
   local function bind_action(action, needs_refresh)
     return function()
       if needs_refresh then
@@ -31,6 +48,8 @@ function M.setup(plugin)
       local buf_id = args.data.buf_id
       vim.keymap.set('n', '<ESC>', plugin.close, { buffer = buf_id, desc = 'Close' })
       vim.keymap.set('n', '<C-c>', plugin.close, { buffer = buf_id, desc = 'Close' })
+      vim.keymap.set('n', '<C-g>', change_directory,
+        { buffer = buf_id, desc = 'Fuzzy change directory' })
       vim.keymap.set('n', 'H', plugin.go_out, { buffer = buf_id, desc = 'Go out' })
       vim.keymap.set('n', 'J', 'j', { buffer = buf_id, desc = 'Move down' })
       vim.keymap.set('n', 'K', 'k', { buffer = buf_id, desc = 'Move up' })
